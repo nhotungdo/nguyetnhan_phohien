@@ -20,7 +20,9 @@ import {
   ShieldCheck,
   Play,
   ExternalLink,
+  Eye,
 } from "lucide-react";
+import { ProductDetailModal } from "@/components/ProductDetailModal";
 import { EASE_OUT_EXPO } from "@/components/LandingMotion";
 import { FastImage } from "@/components/FastImage";
 import { resolveProductPrimaryImage } from "@/lib/cmsImage";
@@ -256,6 +258,7 @@ export function PhoHienCulinaryView() {
   const { products: apiProducts } = useProducts();
   const { addItem: addCartItem, closeCart } = useCartStore();
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
+  const [selectedDetailProduct, setSelectedDetailProduct] = useState<ProductResponse | null>(null);
 
   const [activeRecipeId, setActiveRecipeId] = useState<string>("tra-cuc");
   const [hoveredPillar, setHoveredPillar] = useState<number | null>(null);
@@ -732,50 +735,73 @@ export function PhoHienCulinaryView() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-12">
-            {showcaseProducts.map((prod) => {
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-8 mb-12 items-stretch">
+            {showcaseProducts.map((prod, index) => {
               const imageSrc = resolveProductPrimaryImage(prod);
 
               return (
                 <div
-                  key={prod.id}
-                  className="bg-white rounded-3xl border border-[#E8DFC8] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                  key={prod.id || index}
+                  className="bg-[#FCFBF7] rounded-2xl sm:rounded-3xl border border-[#E8DFC8] overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group h-full shadow-2xs"
                 >
-                  <div className="relative aspect-4/3 overflow-hidden bg-stone-100">
+                  <div
+                    onClick={() => setSelectedDetailProduct(prod)}
+                    className="relative aspect-square w-full overflow-hidden bg-white/60 cursor-pointer"
+                    title={language === "en" ? "Click to view full product details" : "Nhấn để xem chi tiết bao quát sản phẩm"}
+                  >
                     <FastImage
                       src={imageSrc}
+                      fallbackSrc="/images/combo3sp.jpg"
                       alt={prod.name}
                       fill
-                      sizes="(max-width: 768px) 100vw, 360px"
+                      sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, 33vw"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded-full text-[11px] font-bold text-primary border border-stone-200">
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-white/90 backdrop-blur-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-primary border border-stone-200 shadow-xs z-10">
                       {prod.size || (language === "en" ? "Standard" : "Chuẩn vị")}
                     </div>
                     {prod.isFavorite && (
-                      <span className="absolute top-3 right-3 bg-gradient-to-r from-red-600 to-rose-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1 z-10 border border-white/20">
-                        <Heart className="w-3 h-3 fill-white" />
-                        <span>{language === "en" ? "Favorite" : "Yêu thích"}</span>
+                      <span className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-gradient-to-r from-red-600 to-rose-500 text-white text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-md flex items-center gap-1 z-10 border border-white/20">
+                        <Heart className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 fill-white" />
+                        <span>{language === "en" ? "Fav" : "Yêu thích"}</span>
                       </span>
                     )}
+
+                    {/* Nút xem chi tiết nổi khi hover */}
+                    <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-black/65 hover:bg-black/85 text-white backdrop-blur-md px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold shadow-md flex items-center gap-1 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                      <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                      <span>{language === "en" ? "Details" : "Chi Tiết"}</span>
+                    </div>
                   </div>
 
-                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                  <div className="p-3 sm:p-4 md:p-6 flex-1 flex flex-col justify-between space-y-2 sm:space-y-4">
                     <div>
-                      <h3 className="font-bold text-base sm:text-lg text-primary mb-1">
+                      <h3
+                        onClick={() => setSelectedDetailProduct(prod)}
+                        className="font-bold text-xs sm:text-base md:text-xl text-primary line-clamp-2 min-h-[2.25rem] sm:min-h-[2.75rem] group-hover:text-accent transition-colors cursor-pointer leading-snug"
+                        title={language === "en" ? "View full details" : "Xem chi tiết sản phẩm"}
+                      >
                         {prod.name}
                       </h3>
-                      <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed mb-3">
+                      <p
+                        onClick={() => setSelectedDetailProduct(prod)}
+                        className="text-[11px] sm:text-xs md:text-sm text-stone-600 line-clamp-2 mt-0.5 sm:mt-1 leading-snug sm:leading-relaxed cursor-pointer min-h-[2rem] sm:min-h-[2.5rem]"
+                      >
                         {prod.description}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-                      <span className="text-lg font-extrabold text-accent">
-                        {formatPrice(prod.price, language as "vi" | "en")}
-                      </span>
+                    <div className="pt-2 sm:pt-3 border-t border-[#E8DFC8]/60 flex items-center justify-between gap-1 sm:gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] sm:text-xs text-stone-500 block leading-tight truncate">
+                          {language === "en" ? "List price" : "Giá niêm yết"}
+                        </span>
+                        <span className="text-xs sm:text-base md:text-lg font-extrabold text-accent truncate block mt-0.5">
+                          {formatPrice(prod.price, language as "vi" | "en")}
+                        </span>
+                      </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -785,7 +811,7 @@ export function PhoHienCulinaryView() {
                               setAddedProductId((curr) => (curr === prod.id ? null : curr));
                             }, 1500);
                           }}
-                          className={`p-2 sm:p-2.5 rounded-xl border transition-all active:scale-95 cursor-pointer shadow-2xs ${
+                          className={`p-1.5 sm:p-2 md:p-2.5 rounded-lg sm:rounded-xl border transition-all active:scale-95 cursor-pointer shadow-2xs ${
                             addedProductId === prod.id
                               ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                               : "border-amber-300 bg-amber-50 hover:bg-amber-100 text-accent"
@@ -794,9 +820,9 @@ export function PhoHienCulinaryView() {
                           aria-label={language === "en" ? "Add to cart" : "Thêm vào giỏ hàng"}
                         >
                           {addedProductId === prod.id ? (
-                            <Check className="w-4 h-4 text-emerald-600 animate-badge-pop" />
+                            <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 animate-badge-pop" />
                           ) : (
-                            <ShoppingCart className="w-4 h-4" />
+                            <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           )}
                         </button>
                         <button
@@ -806,7 +832,7 @@ export function PhoHienCulinaryView() {
                             closeCart();
                             router.push("/san-pham#dat-hang");
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 sm:py-2.5 bg-accent hover:bg-[#9A3412] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                          className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 bg-accent hover:bg-[#9A3412] text-white font-bold text-xs sm:text-sm rounded-lg sm:rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                           title={language === "en" ? "Buy Now" : "Mua Ngay"}
                         >
                           <span>{language === "en" ? "Buy Now" : "Mua Ngay"}</span>
@@ -843,6 +869,26 @@ export function PhoHienCulinaryView() {
           </div>
         </div>
       </section>
+      {/* Modal Xem Chi Tiết Bao Quát Sản Phẩm */}
+      {selectedDetailProduct && (
+        <ProductDetailModal
+          product={selectedDetailProduct}
+          language={language as "vi" | "en"}
+          onClose={() => setSelectedDetailProduct(null)}
+          onOrder={() => {
+            addCartItem(selectedDetailProduct);
+            closeCart();
+            router.push("/san-pham#dat-hang");
+            setSelectedDetailProduct(null);
+          }}
+          onAddToCart={(prod, qty) => {
+            const count = qty || 1;
+            for (let i = 0; i < count; i++) {
+              addCartItem(prod);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

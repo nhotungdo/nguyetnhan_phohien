@@ -228,14 +228,14 @@ export function HomeView() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-8 items-stretch">
             {displayProducts.map((prod, index) => {
               const imageSrc = resolveProductPrimaryImage(prod);
 
               return (
                 <div
                   key={prod.id || index}
-                  className="bg-[#FCFBF7] rounded-3xl border border-[#E8DFC8] overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group"
+                  className="bg-[#FCFBF7] rounded-2xl sm:rounded-3xl border border-[#E8DFC8] overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group h-full shadow-2xs"
                 >
                   <div
                     onClick={() => setSelectedDetailProduct(prod)}
@@ -247,56 +247,58 @@ export function HomeView() {
                       fallbackSrc="/images/combo3sp.jpg"
                       alt={prod.name}
                       fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
+                      sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, 33vw"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     {prod.size && (
-                      <span className="absolute top-3.5 left-3.5 bg-primary/90 backdrop-blur-xs text-white text-xs font-bold px-3 py-1 rounded-full shadow-xs">
+                      <span className="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 bg-primary/90 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs z-10">
                         {prod.size}
                       </span>
                     )}
 
                     {prod.isFavorite && (
-                      <span className="absolute top-3.5 right-3.5 bg-gradient-to-r from-red-600 to-rose-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md flex items-center gap-1.5 z-10 border border-white/20">
-                        <Heart className="w-3.5 h-3.5 fill-white" />
-                        <span>{language === "en" ? "Favorite" : "Yêu thích"}</span>
+                      <span className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 bg-gradient-to-r from-red-600 to-rose-500 text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-md flex items-center gap-1 z-10 border border-white/20">
+                        <Heart className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 fill-white" />
+                        <span>{language === "en" ? "Fav" : "Yêu thích"}</span>
                       </span>
                     )}
 
                     {/* Nút xem chi tiết nổi khi hover */}
-                    <div className="absolute bottom-3 right-3 bg-black/65 hover:bg-black/85 text-white backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-semibold shadow-md flex items-center gap-1.5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-all duration-200">
-                      <Eye className="w-3.5 h-3.5" />
+                    <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-black/65 hover:bg-black/85 text-white backdrop-blur-md px-2 py-0.5 sm:px-3 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-semibold shadow-md flex items-center gap-1 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                      <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       <span>{language === "en" ? "Details" : "Chi Tiết"}</span>
                     </div>
                   </div>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="p-3 sm:p-4 md:p-6 flex-1 flex flex-col justify-between space-y-2 sm:space-y-4">
                     <div>
                       <h3
                         onClick={() => setSelectedDetailProduct(prod)}
-                        className="font-bold text-lg sm:text-xl text-primary line-clamp-1 group-hover:text-accent transition-colors cursor-pointer"
+                        className="font-bold text-xs sm:text-base md:text-xl text-primary line-clamp-2 min-h-[2.25rem] sm:min-h-[2.75rem] group-hover:text-accent transition-colors cursor-pointer leading-snug"
                         title={language === "en" ? "View full details" : "Xem chi tiết sản phẩm"}
                       >
                         {prod.name}
                       </h3>
                       <p
                         onClick={() => setSelectedDetailProduct(prod)}
-                        className="text-xs sm:text-sm text-stone-600 line-clamp-2 mt-1 leading-relaxed cursor-pointer"
+                        className="text-[11px] sm:text-xs md:text-sm text-stone-600 line-clamp-2 mt-0.5 sm:mt-1 leading-snug sm:leading-relaxed cursor-pointer min-h-[2rem] sm:min-h-[2.5rem]"
                       >
                         {prod.description || (language === "en" ? "100% authentic Pho Hien dried longan." : "Long nhãn Hưng Yên sấy nhiệt đối lưu tự nhiên, chuẩn vị tiến vua.")}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#E8DFC8]/60 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-xs text-stone-500 block">Giá niêm yết</span>
-                        <span className="text-base sm:text-lg font-extrabold text-accent">
+                    <div className="pt-2 sm:pt-3 border-t border-[#E8DFC8]/60 flex items-center justify-between gap-1 sm:gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] sm:text-xs text-stone-500 block leading-tight truncate">
+                          {language === "en" ? "List price" : "Giá niêm yết"}
+                        </span>
+                        <span className="text-xs sm:text-base md:text-lg font-extrabold text-accent truncate block mt-0.5">
                           {language === "en"
                             ? `$${(prod.price / 25000).toFixed(2).replace(',', '.')}`
                             : `${prod.price.toLocaleString("vi-VN").replace(/,/g, '.')}đ`}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 sm:gap-2">
+                      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -306,7 +308,7 @@ export function HomeView() {
                               setAddedProductId((curr) => (curr === prod.id ? null : curr));
                             }, 1500);
                           }}
-                          className={`p-2 sm:p-2.5 rounded-xl border transition-all active:scale-95 cursor-pointer shadow-2xs ${
+                          className={`p-1.5 sm:p-2 md:p-2.5 rounded-lg sm:rounded-xl border transition-all active:scale-95 cursor-pointer shadow-2xs ${
                             addedProductId === prod.id
                               ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                               : "border-amber-300 bg-amber-50 hover:bg-amber-100 text-accent"
@@ -315,9 +317,9 @@ export function HomeView() {
                           aria-label={language === "en" ? "Add to cart" : "Thêm vào giỏ hàng"}
                         >
                           {addedProductId === prod.id ? (
-                            <Check className="w-4 h-4 text-emerald-600 animate-badge-pop" />
+                            <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 animate-badge-pop" />
                           ) : (
-                            <ShoppingCart className="w-4 h-4" />
+                            <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                           )}
                         </button>
                         <button
@@ -327,7 +329,7 @@ export function HomeView() {
                             closeCart();
                             router.push("/san-pham#dat-hang");
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-accent hover:bg-[#9A3412] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                          className="hidden sm:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 sm:py-2.5 bg-accent hover:bg-[#9A3412] text-white font-bold text-xs sm:text-sm rounded-lg sm:rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                           title={language === "en" ? "Buy Now" : "Mua Ngay"}
                         >
                           <span>{language === "en" ? "Buy Now" : "Mua Ngay"}</span>
