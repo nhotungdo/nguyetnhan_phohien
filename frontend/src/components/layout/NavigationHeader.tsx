@@ -14,7 +14,13 @@ import {
   ChevronDown,
   LayoutDashboard,
   KeyRound,
+  Snowflake,
 } from "lucide-react";
+import { ChristmasPineSprig } from "@/components/seasonal/ChristmasDecorations";
+import {
+  isChristmasThemeActive,
+  getChristmasRibbonText,
+} from "@/lib/seasonalTheme";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE_OUT_EXPO } from "@/components/LandingMotion";
 import { adminAuth } from "@/services/api.service";
@@ -57,6 +63,7 @@ export function NavigationHeader({ onOpenChat }: NavigationHeaderProps) {
   const productDropdownRef = useRef<HTMLDivElement>(null);
   const [isProductDropdownOpen, setIsProductDropdownOpen] = useState(false);
   const [isMobileProductOpen, setIsMobileProductOpen] = useState(false);
+  const [ribbonDismissed, setRibbonDismissed] = useState(false);
 
   const { t, language, setLanguage } = useLanguageStore();
   const { content: cmsContent } = useWebsiteContent();
@@ -185,20 +192,51 @@ export function NavigationHeader({ onOpenChat }: NavigationHeaderProps) {
     return pathname.startsWith(href);
   };
 
+  const christmasActive = isChristmasThemeActive(cmsContent);
+  const showRibbon = christmasActive && !ribbonDismissed;
+
   return (
     <>
       <motion.header
         initial={{ y: -90, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: EASE_OUT_EXPO }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,padding,box-shadow] duration-300 w-full max-w-full ${isScrolled
-            ? "bg-white/95 backdrop-blur-md shadow-sm py-2.5 sm:py-3"
+        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow] duration-300 w-full max-w-full ${isScrolled
+            ? "bg-white/95 backdrop-blur-md shadow-sm"
             : pathname === "/"
-              ? "bg-white/80 md:bg-transparent backdrop-blur-xs md:backdrop-blur-none py-3 sm:py-4"
-              : "bg-white/95 backdrop-blur-md border-b border-[#E8DFC8]/60 py-2.5 sm:py-3.5 shadow-xs"
+              ? "bg-white/80 md:bg-transparent backdrop-blur-xs md:backdrop-blur-none"
+              : "bg-white/95 backdrop-blur-md border-b border-[#E8DFC8]/60 shadow-xs"
           }`}
       >
-        <div className="container mx-auto px-4 md:px-6 flex items-center justify-between w-full max-w-full">
+        {/* Dải thông báo Giáng Sinh mảnh (Đêm Đông Phố Hiến) */}
+        {showRibbon && (
+          <div className="bg-[#09231B] text-[#F3D498] border-b border-[#A4723E]/45 px-3 py-1.5 text-[11px] sm:text-xs font-medium">
+            <div className="container mx-auto max-w-full flex items-center justify-center gap-2 relative pr-6">
+              <Snowflake className="w-3.5 h-3.5 text-[#F3D498] shrink-0 hidden sm:inline" />
+              <span className="truncate text-center">
+                {getChristmasRibbonText(cmsContent, language as "vi" | "en")}
+              </span>
+              <Link
+                href="/tu-chon-hat"
+                prefetch={true}
+                className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A61C45] hover:bg-[#8E163A] text-white text-[10px] font-bold tracking-wide transition-colors shrink-0"
+              >
+                <span>{language === "en" ? "Gift Studio" : "Mix Quà Noel"}</span>
+                <ChevronRight className="w-3 h-3" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setRibbonDismissed(true)}
+                aria-label={language === "en" ? "Dismiss festive banner" : "Ẩn thanh thông báo"}
+                className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[#F3D498]/70 hover:text-[#F3D498] transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className={`container mx-auto px-4 md:px-6 flex items-center justify-between w-full max-w-full transition-[padding] duration-300 ${isScrolled ? "py-2.5 sm:py-3" : pathname === "/" ? "py-3 sm:py-4" : "py-2.5 sm:py-3.5"}`}>
           {/* Logo & Tên Thương Hiệu */}
           <Link
             href="/"
@@ -221,9 +259,12 @@ export function NavigationHeader({ onOpenChat }: NavigationHeaderProps) {
             </div>
             <span
               style={{ fontFamily: "var(--font-dancing), cursive" }}
-              className="font-bold text-2xl min-[360px]:text-[26px] sm:text-3xl md:text-[34px] tracking-wide transition-colors text-primary whitespace-nowrap"
+              className="font-bold text-2xl min-[360px]:text-[26px] sm:text-3xl md:text-[34px] tracking-wide transition-colors text-primary whitespace-nowrap inline-flex items-center gap-1"
             >
-              Nguyệt Nhãn Phố Hiến
+              <span>Nguyệt Nhãn Phố Hiến</span>
+              {christmasActive && (
+                <ChristmasPineSprig className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 -mt-1" />
+              )}
             </span>
           </Link>
 

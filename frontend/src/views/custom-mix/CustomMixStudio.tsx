@@ -32,7 +32,11 @@ import {
   Heart,
   Sliders,
   Leaf,
+  Gift,
+  Snowflake,
 } from "lucide-react";
+import { ChristmasPineSprig } from "@/components/seasonal/ChristmasDecorations";
+import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 import { useCartStore } from "@/stores/useCartStore";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
@@ -320,6 +324,8 @@ export default function CustomMixStudio() {
 
   // Chế độ xem trước bên cột phải: "jar" (Mô phỏng hũ hạt) hoặc "label" (Tem nhãn hoàng gia)
   const [previewTab, setPreviewTab] = useState<"jar" | "label">("jar");
+  const [labelStyle, setLabelStyle] = useState<"classic" | "christmas">("classic");
+  const christmasActive = isChristmasThemeActive(content);
 
   // Tên sản phẩm khách tự đặt và lời chúc
   const [customName, setCustomName] = useState<string>(
@@ -1621,6 +1627,82 @@ export default function CustomMixStudio() {
                       ? "An affectionate dedication to the recipient."
                       : "Dòng chữ trang trọng gửi gắm tình cảm đến người nhận quà."}
                   </p>
+
+                  {/* Tùy chọn Tem Nhãn & Lời Chúc Giáng Sinh Phố Hiến */}
+                  {christmasActive && (
+                    <div className="mt-3.5 p-3.5 rounded-2xl bg-gradient-to-br from-[#FAF8F5] to-[#F4EFE6] border border-[#A4723E]/40 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-primary flex items-center gap-1.5">
+                          <Gift className="w-3.5 h-3.5 text-[#A61C45]" />
+                          {language === "en" ? "Label Theme Style" : "Phong Cách Tem Nhãn"}
+                        </span>
+                        <div className="inline-flex rounded-xl bg-white p-0.5 border border-[#E8DFC8] shadow-2xs">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLabelStyle("classic");
+                              setPreviewTab("label");
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                              labelStyle === "classic"
+                                ? "bg-primary text-white shadow-2xs"
+                                : "text-stone-600 hover:text-primary"
+                            }`}
+                          >
+                            {language === "en" ? "Classic Heritage" : "Di Sản Cổ Điển"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLabelStyle("christmas");
+                              setPreviewTab("label");
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer ${
+                              labelStyle === "christmas"
+                                ? "bg-[#A61C45] text-[#F3D498] shadow-2xs"
+                                : "text-stone-600 hover:text-[#A61C45]"
+                            }`}
+                          >
+                            <Snowflake className="w-3 h-3" />
+                            <span>{language === "en" ? "Christmas Edition" : "Giáng Sinh Đêm Đông"}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-semibold text-[#6B7A72] block">
+                          {language === "en" ? "Quick Christmas Wishes:" : "Gợi ý lời chúc Giáng Sinh nhanh:"}
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {(language === "en"
+                            ? [
+                                "Merry Christmas & Warm Wishes",
+                                "Warmth & Peace This Winter",
+                                "Sent with Love This Christmas",
+                              ]
+                            : [
+                                "Giáng Sinh An Lành & Ấm Áp",
+                                "Ấm Áp Mùa Đông Phố Hiến",
+                                "Gửi Người Thương Mùa Noel",
+                              ]
+                          ).map((wish) => (
+                            <button
+                              key={wish}
+                              type="button"
+                              onClick={() => {
+                                setCustomMessage(wish);
+                                setLabelStyle("christmas");
+                                setPreviewTab("label");
+                              }}
+                              className="px-2.5 py-1 rounded-full bg-white hover:bg-[#A61C45]/10 border border-[#E8DFC8] hover:border-[#A61C45]/50 text-[11px] font-medium text-primary transition-colors cursor-pointer"
+                            >
+                              + {wish}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Thông tin cảnh báo an toàn thực phẩm & dị ứng */}
@@ -1839,34 +1921,80 @@ export default function CustomMixStudio() {
 
               {/* TAB 2: TEM NHÃN HOÀNG GIA DÁN TRÊN HỘP/TÚI (ROYAL LABEL PREVIEW) */}
               {previewTab === "label" && (
-                <div className="bg-[#FFF9ED] text-[#292524] rounded-2xl p-5 shadow-2xl border-2 border-[#E9B949] relative">
-                  <div className="border border-[#B45309]/30 p-4 rounded-xl space-y-3.5 text-center relative bg-[radial-gradient(#FDE68A_1px,transparent_1px)] [background-size:16px_16px]">
+                <div
+                  className={`rounded-2xl p-5 shadow-2xl border-2 relative transition-colors ${
+                    christmasActive && labelStyle === "christmas"
+                      ? "bg-[#FAF8F5] text-[#0B2B21] border-[#A61C45]"
+                      : "bg-[#FFF9ED] text-[#292524] border-[#E9B949]"
+                  }`}
+                >
+                  <div
+                    className={`border p-4 rounded-xl space-y-3.5 text-center relative ${
+                      christmasActive && labelStyle === "christmas"
+                        ? "border-[#0F3E30]/35 bg-[radial-gradient(#F3D498_1px,transparent_1px)] [background-size:16px_16px]"
+                        : "border-[#B45309]/30 bg-[radial-gradient(#FDE68A_1px,transparent_1px)] [background-size:16px_16px]"
+                    }`}
+                  >
                     {/* Con dấu triện đỏ điện tử góc tem nhãn */}
                     <div className="absolute top-2 right-2 w-12 h-12 border-2 border-red-700/80 text-red-700 rounded-sm flex flex-col items-center justify-center text-[7.5px] leading-tight rotate-[-4deg] shadow-2xs select-none pointer-events-none uppercase font-extrabold bg-red-50/20">
                       <span>NGUYỆT NHÃN</span>
-                      <span className="text-[6px] tracking-wider text-red-800">THƯỢNG PHẨM</span>
+                      <span className="text-[6px] tracking-wider text-red-800">
+                        {christmasActive && labelStyle === "christmas" ? "MÙA NOEL" : "THƯỢNG PHẨM"}
+                      </span>
                       <span className="text-[5.5px] text-red-600">PHỐ HIẾN</span>
                     </div>
 
                     {/* Brand header: Giữ trọn tên thương hiệu "NGUYỆT NHÃN PHỐ HIẾN" */}
                     <div>
-                      <h5 className="text-[11px] uppercase tracking-widest font-extrabold text-[#B45309]">
-                        NGUYỆT NHÃN PHỐ HIẾN
+                      <h5
+                        className={`text-[11px] uppercase tracking-widest font-extrabold inline-flex items-center gap-1.5 ${
+                          christmasActive && labelStyle === "christmas" ? "text-[#0F3E30]" : "text-[#B45309]"
+                        }`}
+                      >
+                        {christmasActive && labelStyle === "christmas" && (
+                          <ChristmasPineSprig className="w-4 h-4 shrink-0" />
+                        )}
+                        <span>NGUYỆT NHÃN PHỐ HIẾN</span>
+                        {christmasActive && labelStyle === "christmas" && (
+                          <ChristmasPineSprig className="w-4 h-4 shrink-0 -scale-x-100" />
+                        )}
                       </h5>
-                      <p className="text-[9px] text-[#78350F] italic">
-                        {language === "en" ? "Essence of Thousand-Year Pho Hien Heritage" : "Tinh Hoa Đất Phố Hiến Ngàn Năm"}
+                      <p
+                        className={`text-[9px] italic ${
+                          christmasActive && labelStyle === "christmas" ? "text-[#A61C45] font-semibold" : "text-[#78350F]"
+                        }`}
+                      >
+                        {christmasActive && labelStyle === "christmas"
+                          ? language === "en"
+                            ? "Indochine Heritage Christmas Edition 2026"
+                            : "Phiên Bản Quà Tặng Giáng Sinh Phố Hiến 2026"
+                          : language === "en"
+                            ? "Essence of Thousand-Year Pho Hien Heritage"
+                            : "Tinh Hoa Đất Phố Hiến Ngàn Năm"}
                       </p>
                     </div>
 
                     {/* Tên do khách đặt */}
-                    <div className="py-2 border-y border-[#B45309]/20">
+                    <div
+                      className={`py-2 border-y ${
+                        christmasActive && labelStyle === "christmas"
+                          ? "border-[#A61C45]/25"
+                          : "border-[#B45309]/20"
+                      }`}
+                    >
                       <span
-                        className="text-2xl sm:text-3xl font-bold text-[#B45309] block leading-tight tracking-wide"
+                        className={`text-2xl sm:text-3xl font-bold block leading-tight tracking-wide ${
+                          christmasActive && labelStyle === "christmas" ? "text-[#A61C45]" : "text-[#B45309]"
+                        }`}
                       >
                         {customName.trim() || (language === "en" ? "Custom Nut Blend" : "Sản Phẩm Tự Chọn Hạt")}
                       </span>
                       {customMessage.trim() && (
-                        <p className="text-xs text-[#78350F] italic mt-1 font-sans">
+                        <p
+                          className={`text-xs italic mt-1 font-sans ${
+                            christmasActive && labelStyle === "christmas" ? "text-[#0F3E30]" : "text-[#78350F]"
+                          }`}
+                        >
                           &ldquo;{customMessage.trim()}&rdquo;
                         </p>
                       )}

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ShoppingCart, Check, BookOpen, ChevronRight, Leaf, Flame, ShieldCheck, Award, Headphones, Eye, Heart } from "lucide-react";
+import { ArrowRight, ShoppingCart, Check, BookOpen, ChevronRight, Leaf, Flame, ShieldCheck, Award, Headphones, Eye, Heart, Gift } from "lucide-react";
+import { ChristmasPineSprig } from "@/components/seasonal/ChristmasDecorations";
+import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 import { motion } from "framer-motion";
 import { EASE_OUT_EXPO } from "@/components/LandingMotion";
 import { FastImage } from "@/components/FastImage";
@@ -68,11 +70,12 @@ export function HomeView() {
   // Hiển thị TOÀN BỘ sản phẩm đang active từ API để sản phẩm admin vừa thêm
   // xuất hiện ngay trên Trang chủ (trước đây chỉ lấy 3 sản phẩm đầu theo DisplayOrder).
   const displayProducts = apiProducts && apiProducts.length > 0 ? apiProducts : DEFAULT_FALLBACK_PRODUCTS;
+  const christmasActive = isChristmasThemeActive(cmsContent);
 
   return (
     <>
       {/* 1. Hero Banner với phông nền Chùa Chuông Phố Hiến */}
-      <section id="hero" className="relative bg-[#F7F3EB] pt-28 pb-12 sm:pt-36 sm:pb-16 w-full overflow-hidden">
+      <section id="hero" className={`relative bg-[#F7F3EB] pb-12 sm:pb-16 w-full overflow-hidden ${christmasActive ? "pt-32 sm:pt-40" : "pt-28 sm:pt-36"}`}>
         <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
           <FastImage
             src={resolveCmsImage(cmsContent.HeroBgImage) || "/images/chuachuong_hero_bg.jpg"}
@@ -85,6 +88,9 @@ export function HomeView() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F5]/96 via-[#FAF8F5]/85 to-[#FAF8F5]/55 md:from-[#FAF8F5]/96 md:via-[#FAF8F5]/80 md:to-[#FAF8F5]/45" />
           <div className="absolute inset-0 bg-gradient-to-b from-[#FAF8F5]/80 via-transparent to-[#FBF9F4]" />
+          {christmasActive && (
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_18%,rgba(243,212,152,0.28),transparent_48%)]" />
+          )}
         </div>
 
         <div className="container mx-auto px-4 md:px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center w-full max-w-full">
@@ -94,9 +100,21 @@ export function HomeView() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="space-y-8 max-w-xl"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E8DFC8] text-primary text-xs sm:text-sm font-semibold shadow-2xs">
-              <span>{language === "en" ? "Pho Hien Heritage Delicacy" : "Thương Hiệu Di Sản Phố Hiến"}</span>
-            </div>
+            {christmasActive ? (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#A4723E]/55 text-primary text-xs sm:text-sm font-semibold shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-[#A61C45] shrink-0" />
+                <span>
+                  {language === "en"
+                    ? "Pho Hien Christmas Gift Edition • 2026"
+                    : "Mùa Quà Giáng Sinh Phố Hiến • 2026"}
+                </span>
+                <ChristmasPineSprig className="w-4 h-4 shrink-0" />
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E8DFC8] text-primary text-xs sm:text-sm font-semibold shadow-2xs">
+                <span>{language === "en" ? "Pho Hien Heritage Delicacy" : "Thương Hiệu Di Sản Phố Hiến"}</span>
+              </div>
+            )}
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-primary leading-[1.15] tracking-tight [text-wrap:balance]">
               <motion.span
@@ -253,6 +271,13 @@ export function HomeView() {
                     {prod.size && (
                       <span className="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 bg-primary/90 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs z-10">
                         {prod.size}
+                      </span>
+                    )}
+
+                    {christmasActive && (prod.isFavorite || prod.name.toLowerCase().includes("lễ hộp") || prod.name.toLowerCase().includes("set")) && (
+                      <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-[#A61C45]/95 backdrop-blur-xs text-[#F3D498] text-[9.5px] sm:text-[11px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-sm border border-[#F3D498]/45 flex items-center gap-1 z-10">
+                        <Gift className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+                        <span>{language === "en" ? "Xmas Gift" : "Quà Noel"}</span>
                       </span>
                     )}
 

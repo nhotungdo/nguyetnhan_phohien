@@ -25,6 +25,8 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { useCartStore } from "@/stores/useCartStore";
 import { resolveCmsImage } from "@/lib/cmsImage";
+import { ChristmasFooterLights } from "@/components/seasonal/ChristmasDecorations";
+import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 
 export function GlobalFooter() {
   const router = useRouter();
@@ -269,9 +271,12 @@ export function GlobalFooter() {
       {/* Footer — Xanh Ngọc Bích Đêm & Vàng Kim */}
       <footer
         id="lien-he"
-        className="bg-[#09231B] text-[#FAF8F5] py-16 border-t border-[#1D4D3E] overflow-hidden w-full max-w-full [contain:paint]"
+        className="bg-[#09231B] text-[#FAF8F5] pb-16 border-t border-[#1D4D3E] overflow-hidden w-full max-w-full [contain:paint]"
       >
-        <div className="container mx-auto px-4 md:px-6 w-full max-w-full">
+        {isChristmasThemeActive(cmsContent) ? (
+          <ChristmasFooterLights />
+        ) : null}
+        <div className={`container mx-auto px-4 md:px-6 w-full max-w-full ${isChristmasThemeActive(cmsContent) ? "pt-10 sm:pt-12" : "pt-16"}`}>
           <Reveal y={30}>
             <div className="grid md:grid-cols-4 gap-8 md:gap-12">
               <div className="space-y-4 md:col-span-1">
