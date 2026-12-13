@@ -2,14 +2,14 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { 
+import {
   Crown,
   Plus,
-  ShoppingCart, 
-  Eye, 
-  ChevronRight, 
-  Award, 
-  Check, 
+  ShoppingCart,
+  Eye,
+  ChevronRight,
+  Award,
+  Check,
   Info,
   Heart
 } from "lucide-react";
@@ -166,7 +166,7 @@ export function ProductInteractiveShowcase({
       <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
         <div className="absolute top-6 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[400px] bg-[radial-gradient(ellipse,rgba(253,230,138,0.25)_0%,rgba(253,230,138,0)_70%)] rounded-full pointer-events-none" />
       </div>
-      
+
       <div className="container mx-auto px-4 md:px-6 w-full max-w-full">
         {/* Tiêu đề & Lời dẫn phân khu */}
         <motion.div
@@ -182,8 +182,8 @@ export function ProductInteractiveShowcase({
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary tracking-tight mb-2.5 [text-wrap:balance]">
-            {language === "en" 
-              ? (cmsContent.ProductsTitle_En || "Artisanal Specialty Products") 
+            {language === "en"
+              ? (cmsContent.ProductsTitle_En || "Artisanal Specialty Products")
               : (cmsContent.ProductsTitle || "Tinh Hoa Sản Phẩm Nguyệt Nhãn")}
           </h1>
           <p className="text-stone-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto [text-wrap:pretty]">
@@ -201,11 +201,10 @@ export function ProductInteractiveShowcase({
               onClick={() => {
                 setFilterMode("all");
               }}
-              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                filterMode === "all"
-                  ? "bg-primary text-white shadow-xs"
-                  : "bg-stone-100 text-stone-700 hover:bg-stone-200 border border-stone-200"
-              }`}
+              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${filterMode === "all"
+                ? "bg-primary text-white shadow-xs"
+                : "bg-stone-100 text-stone-700 hover:bg-stone-200 border border-stone-200"
+                }`}
             >
               {language === "en" ? "All Creations" : "Tất Cả Sản Phẩm"} ({displayProducts.length})
             </button>
@@ -219,11 +218,10 @@ export function ProductInteractiveShowcase({
                   setActiveHotspot(null);
                 }
               }}
-              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                filterMode === "favorite"
-                  ? "bg-gradient-to-r from-red-600 to-rose-500 text-white shadow-xs"
-                  : "bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${filterMode === "favorite"
+                ? "bg-gradient-to-r from-red-600 to-rose-500 text-white shadow-xs"
+                : "bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200"
+                }`}
             >
               <Heart className={`w-3.5 h-3.5 ${filterMode === "favorite" ? "fill-white" : "fill-rose-500 text-rose-600"}`} />
               <span>{language === "en" ? "Most Loved" : "Được Yêu Thích Nhất"}</span>
@@ -242,7 +240,7 @@ export function ProductInteractiveShowcase({
                 background: "radial-gradient(circle at 100% 0%, rgba(253, 230, 138, 0.4) 0%, transparent 70%)",
               }}
             />
-            
+
             {/* Cột Trái (Ảnh 3D Parallax + Hotspot Pins) */}
             <div className="lg:col-span-5 flex flex-col items-center w-full min-w-0 max-w-full">
               <div
@@ -334,11 +332,10 @@ export function ProductInteractiveShowcase({
                             exit={{ opacity: 0, y: isTopHalf ? -8 : 8, scale: 0.9 }}
                             transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
                             onClick={(e) => e.stopPropagation()}
-                            className={`absolute ${isTopHalf ? "top-full mt-2" : "bottom-full mb-2"} w-52 sm:w-60 max-w-[calc(100vw-3.5rem)] p-3 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-[#FDE68A] text-left pointer-events-auto z-40 ${
-                              isRightSide
-                                ? "-right-2 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto"
-                                : "-left-2 sm:left-1/2 sm:-translate-x-1/2"
-                            }`}
+                            className={`absolute ${isTopHalf ? "top-full mt-2" : "bottom-full mb-2"} w-52 sm:w-60 max-w-[calc(100vw-3.5rem)] p-3 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-[#FDE68A] text-left pointer-events-auto z-40 ${isRightSide
+                              ? "-right-2 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto"
+                              : "-left-2 sm:left-1/2 sm:-translate-x-1/2"
+                              }`}
                           >
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-[11px] font-bold uppercase tracking-wider text-accent bg-secondary px-2 py-0.5 rounded-full">
@@ -349,11 +346,10 @@ export function ProductInteractiveShowcase({
                             <h4 className="text-xs sm:text-sm font-bold text-primary leading-tight mb-0.5">{spot.title}</h4>
                             <p className="text-xs text-foreground/80 leading-relaxed">{spot.desc}</p>
                             {/* Mũi tên tam giác */}
-                            <div className={`hidden sm:block absolute left-1/2 -translate-x-1/2 w-0 h-0 border-x-6 border-x-transparent ${
-                              isTopHalf 
-                                ? "bottom-full border-b-6 border-b-white" 
-                                : "top-full border-t-6 border-t-white"
-                            }`} />
+                            <div className={`hidden sm:block absolute left-1/2 -translate-x-1/2 w-0 h-0 border-x-6 border-x-transparent ${isTopHalf
+                              ? "bottom-full border-b-6 border-b-white"
+                              : "top-full border-t-6 border-t-white"
+                              }`} />
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -470,11 +466,10 @@ export function ProductInteractiveShowcase({
                     whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                     onClick={handleAddToCartClick}
-                    className={`flex-1 border-2 font-bold py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs sm:text-sm cursor-pointer whitespace-nowrap ${
-                      isAdded
-                        ? "bg-emerald-600 border-emerald-600 text-white shadow-md shadow-emerald-600/30"
-                        : "border-accent text-accent hover:bg-accent/10 hover:border-accent"
-                    }`}
+                    className={`flex-1 border-2 font-bold py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs sm:text-sm cursor-pointer whitespace-nowrap ${isAdded
+                      ? "bg-emerald-600 border-emerald-600 text-white shadow-md shadow-emerald-600/30"
+                      : "border-accent text-accent hover:bg-accent/10 hover:border-accent"
+                      }`}
                   >
                     {isAdded ? (
                       <>
@@ -527,13 +522,11 @@ export function ProductInteractiveShowcase({
                         setSelectedProductId(prod.id);
                         setActiveHotspot(null);
                       }}
-                      className={`flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-2xl text-left transition-all cursor-pointer ${
-                        isLastOdd ? "col-span-2 sm:col-span-1" : ""
-                      } ${
-                        isCurrent
+                      className={`flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-2xl text-left transition-all cursor-pointer ${isLastOdd ? "col-span-2 sm:col-span-1" : ""
+                        } ${isCurrent
                           ? "bg-[#F7F3EB] ring-2 ring-primary/70 shadow-xs border border-primary/30"
                           : "bg-white/90 hover:bg-white border border-border/60 hover:border-primary/40 shadow-2xs"
-                      }`}
+                        }`}
                     >
                       <div className="relative shrink-0">
                         <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-border/50 bg-white relative">
