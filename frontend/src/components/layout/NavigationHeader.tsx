@@ -16,7 +16,7 @@ import {
   KeyRound,
   Snowflake,
 } from "lucide-react";
-import { ChristmasPineSprig } from "@/components/seasonal/ChristmasDecorations";
+import { ChristmasPineSprig, ChristmasSantaHat } from "@/components/seasonal/ChristmasDecorations";
 import {
   isChristmasThemeActive,
   getChristmasRibbonText,
@@ -208,7 +208,7 @@ export function NavigationHeader({ onOpenChat }: NavigationHeaderProps) {
               : "bg-white/95 backdrop-blur-md border-b border-[#E8DFC8]/60 shadow-xs"
           }`}
       >
-        {/* Dải thông báo Giáng Sinh mảnh (Đêm Đông Phố Hiến) */}
+        {/* Dải lời chúc Giáng Sinh mảnh (Thuần trang trí) */}
         {showRibbon && (
           <div className="bg-[#09231B] text-[#F3D498] border-b border-[#A4723E]/45 px-3 py-1.5 text-[11px] sm:text-xs font-medium">
             <div className="container mx-auto max-w-full flex items-center justify-center gap-2 relative pr-6">
@@ -216,18 +216,11 @@ export function NavigationHeader({ onOpenChat }: NavigationHeaderProps) {
               <span className="truncate text-center">
                 {getChristmasRibbonText(cmsContent, language as "vi" | "en")}
               </span>
-              <Link
-                href="/tu-chon-hat"
-                prefetch={true}
-                className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#A61C45] hover:bg-[#8E163A] text-white text-[10px] font-bold tracking-wide transition-colors shrink-0"
-              >
-                <span>{language === "en" ? "Gift Studio" : "Mix Quà Noel"}</span>
-                <ChevronRight className="w-3 h-3" />
-              </Link>
+              <Snowflake className="w-3.5 h-3.5 text-[#F3D498] shrink-0 hidden sm:inline" />
               <button
                 type="button"
                 onClick={() => setRibbonDismissed(true)}
-                aria-label={language === "en" ? "Dismiss festive banner" : "Ẩn thanh thông báo"}
+                aria-label={language === "en" ? "Dismiss festive banner" : "Ẩn thanh lời chúc"}
                 className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[#F3D498]/70 hover:text-[#F3D498] transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -243,19 +236,24 @@ export function NavigationHeader({ onOpenChat }: NavigationHeaderProps) {
             prefetch={true}
             className="flex items-center gap-2 sm:gap-3 cursor-pointer select-none group"
           >
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center overflow-hidden border border-[#E8DFC8] shadow-sm relative shrink-0 group-hover:scale-105 transition-transform">
-              <span className="absolute text-accent font-bold text-xs">NN</span>
-              <FastImage
-                src={resolveCmsImage(cmsContent.SiteLogo) || "/images/logo_emblem_circle.png"}
-                fallbackSrc="/logo.jpg"
-                alt="Nguyệt Nhãn Phố Hiến"
-                fill
-                sizes="56px"
-                className="w-full h-full object-contain p-0.5 z-10"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
+            <div className="relative shrink-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center overflow-hidden border border-[#E8DFC8] shadow-sm relative group-hover:scale-105 transition-transform">
+                <span className="absolute text-accent font-bold text-xs">NN</span>
+                <FastImage
+                  src={resolveCmsImage(cmsContent.SiteLogo) || "/images/logo_emblem_circle.png"}
+                  fallbackSrc="/logo.jpg"
+                  alt="Nguyệt Nhãn Phố Hiến"
+                  fill
+                  sizes="56px"
+                  className="w-full h-full object-contain p-0.5 z-10"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              </div>
+              {christmasActive && (
+                <ChristmasSantaHat className="w-7 h-7 sm:w-8 sm:h-8 absolute -top-3 -left-2.5 -rotate-12 z-20 pointer-events-none transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+              )}
             </div>
             <span
               style={{ fontFamily: "var(--font-dancing), cursive" }}

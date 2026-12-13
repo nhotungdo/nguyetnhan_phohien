@@ -17,12 +17,9 @@ import {
   ArrowRight,
   CheckCircle2,
   Heart,
-  Gift,
 } from "lucide-react";
 import { FastImage } from "@/components/FastImage";
 import { resolveCmsImage } from "@/lib/cmsImage";
-import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 import type { ProductResponse } from "@/types/api.types";
 import { findProductDetail, type ProductDetailInfo } from "@/data/productDetailsData";
 
@@ -48,8 +45,6 @@ export function ProductDetailModal({
   onOrder,
   onAddToCart,
 }: ProductDetailModalProps) {
-  const { content: cmsContent } = useWebsiteContent();
-  const christmasActive = isChristmasThemeActive(cmsContent);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [activeTab, setActiveTab] = useState<"overview" | "specs" | "culinary" | "storage">("overview");
   const [quantity, setQuantity] = useState(1);
@@ -554,20 +549,6 @@ export function ProductDetailModal({
                           : "Đổi trả 1-1 miễn phí trong 7 ngày nếu sản phẩm ẩm mốc hoặc không đúng cam kết."}
                       </span>
                     </div>
-                  </div>
-                )}
-
-                {christmasActive && (
-                  <div className="mt-4 p-3 rounded-xl bg-gradient-to-r from-[#09231B] to-[#0F3E30] border border-[#A4723E]/50 text-[#FAF8F5] flex items-start gap-2.5 shadow-2xs">
-                    <Gift className="w-4 h-4 text-[#F3D498] shrink-0 mt-0.5" />
-                    <p className="text-xs leading-relaxed">
-                      <strong className="text-[#F3D498]">
-                        {language === "en" ? "Christmas Gift Privilege: " : "Ưu đãi Quà Giáng Sinh: "}
-                      </strong>
-                      {language === "en"
-                        ? "Complimentary handwritten Pho Hien Christmas greeting card & luxury paper gift bag included."
-                        : "Tặng kèm thiệp chúc Giáng Sinh Phố Hiến viết tay & túi giấy trang trọng khi đặt làm quà biếu."}
-                    </p>
                   </div>
                 )}
               </div>

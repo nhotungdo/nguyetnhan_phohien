@@ -12,12 +12,11 @@ import {
   Loader2, Save, CheckCircle2, Plus, Edit, Trash2, X,
   Type, Phone, MapPin, Globe, Image as ImageIcon, Package, Upload,
   CloudUpload, Link as LinkIcon, RefreshCw, AlertCircle,
-  Star, BookOpen, ShoppingBag, Mail, Clock, Camera, RotateCcw, Heart, Gift, Snowflake
+  Star, BookOpen, ShoppingBag, Mail, Clock, Camera, RotateCcw, Heart, Snowflake
 } from "lucide-react";
 import {
   isChristmasThemeActive,
   isChristmasSnowEnabled,
-  isChristmasGiftEnabled,
 } from "@/lib/seasonalTheme";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5050";
@@ -655,20 +654,20 @@ export default function ContentCMS() {
       {/* TAB 1: VAN BAN */}
       {activeTab === "text" && (
         <div className="space-y-6">
-          {/* Bảng điều khiển nhanh Chủ Đề Lễ Hội Giáng Sinh */}
+          {/* Bảng điều khiển nhanh Chủ Đề Lễ Hội Giáng Sinh (Thuần trang trí) */}
           {!isLoadingText && (
             <div className="bg-card border border-[#E8DFC8] shadow-sm rounded-xl overflow-hidden">
               <div className="p-3.5 sm:p-5 border-b bg-gradient-to-r from-[#09231B] via-[#0F3E30] to-[#09231B] text-[#FAF8F5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-[#A61C45] border border-[#F3D498]/40 flex items-center justify-center shrink-0 shadow-sm">
-                    <Gift className="w-5 h-5 text-[#F3D498]" />
+                    <Snowflake className="w-5 h-5 text-[#F3D498]" />
                   </div>
                   <div>
                     <h3 className="font-bold text-sm sm:text-base text-[#F3D498]">
-                      Chủ Đề Lễ Hội: Giáng Sinh Đêm Đông Phố Hiến
+                      Trang Trí Giáng Sinh: Đêm Đông Phố Hiến
                     </h3>
                     <p className="text-xs text-[#FAF8F5]/80 mt-0.5">
-                      Giữ nguyên 100% hệ màu thương hiệu. Bật/tắt 1 chạm, cập nhật tức thì không cần deploy lại.
+                      Thuần trang trí trực quan (mũ Noel trên sản phẩm &amp; logo, tuyết rơi, đèn viền). Giữ nguyên 100% hệ màu thương hiệu.
                     </p>
                   </div>
                 </div>
@@ -700,126 +699,51 @@ export default function ContentCMS() {
 
               {isChristmasThemeActive(contents) && (
                 <div className="p-3.5 sm:p-5 space-y-4 bg-[#FCFBF7]">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      disabled={isSaving === "ChristmasSnowEnabled"}
-                      onClick={() =>
-                        handleSaveDirectValue(
-                          "ChristmasSnowEnabled",
-                          isChristmasSnowEnabled(contents) ? "false" : "true"
-                        )
-                      }
-                      className={`p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
-                        isChristmasSnowEnabled(contents)
-                          ? "bg-emerald-50/70 border-emerald-300 text-primary"
-                          : "bg-white border-border text-muted-foreground"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Snowflake className="w-4 h-4 text-primary shrink-0" />
-                        <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-semibold">Hiệu ứng tuyết kem &amp; kim sa</div>
-                          <div className="text-[11px] text-muted-foreground">Rơi nhẹ nhàng, tự tối ưu 60fps trên mobile</div>
-                        </div>
-                      </div>
-                      <span className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${isChristmasSnowEnabled(contents) ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
-                        {isChristmasSnowEnabled(contents) ? "Đang bật" : "Đã tắt"}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isSaving === "ChristmasGiftEnabled"}
-                      onClick={() =>
-                        handleSaveDirectValue(
-                          "ChristmasGiftEnabled",
-                          isChristmasGiftEnabled(contents) ? "false" : "true"
-                        )
-                      }
-                      className={`p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
-                        isChristmasGiftEnabled(contents)
-                          ? "bg-rose-50/70 border-rose-200 text-primary"
-                          : "bg-white border-border text-muted-foreground"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Gift className="w-4 h-4 text-[#A61C45] shrink-0" />
-                        <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-semibold">Hộp quà thiệp ưu đãi Noel</div>
-                          <div className="text-[11px] text-muted-foreground">Nút hộp quà nhỏ góc trái mở mã giảm giá</div>
-                        </div>
-                      </div>
-                      <span className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${isChristmasGiftEnabled(contents) ? "bg-[#A61C45] text-white" : "bg-muted text-muted-foreground"}`}>
-                        {isChristmasGiftEnabled(contents) ? "Đang bật" : "Đã tắt"}
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-                    <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-xs font-semibold text-foreground">Dải thông báo Giáng Sinh đầu trang (Ribbon)</label>
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <input
-                          type="text"
-                          value={contents.ChristmasRibbonText || ""}
-                          onChange={e => setContents(p => ({ ...p, ChristmasRibbonText: e.target.value }))}
-                          placeholder="Giáng Sinh Ấm Áp Phố Hiến • Tặng kèm thiệp chúc viết tay & túi quà trang trọng"
-                          className="w-full sm:flex-1 bg-white border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleSaveText("ChristmasRibbonText")}
-                          disabled={isSaving === "ChristmasRibbonText"}
-                          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
-                        >
-                          {saveSuccess === "ChristmasRibbonText" ? <><CheckCircle2 className="w-4 h-4" /> Đã lưu</> : <><Save className="w-4 h-4" /> Lưu</>}
-                        </button>
+                  <button
+                    type="button"
+                    disabled={isSaving === "ChristmasSnowEnabled"}
+                    onClick={() =>
+                      handleSaveDirectValue(
+                        "ChristmasSnowEnabled",
+                        isChristmasSnowEnabled(contents) ? "false" : "true"
+                      )
+                    }
+                    className={`w-full p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                      isChristmasSnowEnabled(contents)
+                        ? "bg-emerald-50/70 border-emerald-300 text-primary"
+                        : "bg-white border-border text-muted-foreground"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Snowflake className="w-4 h-4 text-primary shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-semibold">Hiệu ứng tuyết kem &amp; kim sa</div>
+                        <div className="text-[11px] text-muted-foreground">Rơi nhẹ nhàng toàn trang, tự tối ưu 60fps trên mobile</div>
                       </div>
                     </div>
+                    <span className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${isChristmasSnowEnabled(contents) ? "bg-primary text-white" : "bg-muted text-muted-foreground"}`}>
+                      {isChristmasSnowEnabled(contents) ? "Đang bật" : "Đã tắt"}
+                    </span>
+                  </button>
 
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-foreground">Mã ưu đãi trong Hộp Quà Noel</label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={contents.ChristmasVoucherCode || ""}
-                          onChange={e => setContents(p => ({ ...p, ChristmasVoucherCode: e.target.value.toUpperCase() }))}
-                          placeholder="NOEL2026"
-                          className="w-full flex-1 bg-white border rounded-lg px-3 py-2 text-sm font-mono uppercase outline-none focus:border-primary"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleSaveText("ChristmasVoucherCode")}
-                          disabled={isSaving === "ChristmasVoucherCode"}
-                          className="bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
-                        >
-                          {saveSuccess === "ChristmasVoucherCode" ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-                          <span>Lưu</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-foreground">Lời nhắn ưu đãi trong Thiệp Noel</label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={contents.ChristmasVoucherDesc || ""}
-                          onChange={e => setContents(p => ({ ...p, ChristmasVoucherDesc: e.target.value }))}
-                          placeholder="Nhập mã khi đặt hàng để nhận quà tri ân mùa Giáng Sinh..."
-                          className="w-full flex-1 bg-white border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleSaveText("ChristmasVoucherDesc")}
-                          disabled={isSaving === "ChristmasVoucherDesc"}
-                          className="bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
-                        >
-                          {saveSuccess === "ChristmasVoucherDesc" ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-                          <span>Lưu</span>
-                        </button>
-                      </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-foreground">Lời chúc Giáng Sinh đầu trang (Ribbon)</label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={contents.ChristmasRibbonText || ""}
+                        onChange={e => setContents(p => ({ ...p, ChristmasRibbonText: e.target.value }))}
+                        placeholder="Chúc Mừng Giáng Sinh An Lành • Đêm Đông Phố Hiến 2026"
+                        className="w-full sm:flex-1 bg-white border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleSaveText("ChristmasRibbonText")}
+                        disabled={isSaving === "ChristmasRibbonText"}
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                      >
+                        {saveSuccess === "ChristmasRibbonText" ? <><CheckCircle2 className="w-4 h-4" /> Đã lưu</> : <><Save className="w-4 h-4" /> Lưu</>}
+                      </button>
                     </div>
                   </div>
                 </div>

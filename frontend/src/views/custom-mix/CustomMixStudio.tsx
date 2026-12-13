@@ -35,7 +35,7 @@ import {
   Gift,
   Snowflake,
 } from "lucide-react";
-import { ChristmasPineSprig } from "@/components/seasonal/ChristmasDecorations";
+import { ChristmasPineSprig, ChristmasSantaHat } from "@/components/seasonal/ChristmasDecorations";
 import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 import { useCartStore } from "@/stores/useCartStore";
 import { useLanguageStore } from "@/stores/useLanguageStore";
@@ -1928,6 +1928,9 @@ export default function CustomMixStudio() {
                       : "bg-[#FFF9ED] text-[#292524] border-[#E9B949]"
                   }`}
                 >
+                  {christmasActive && labelStyle === "christmas" && (
+                    <ChristmasSantaHat className="w-11 h-11 absolute -top-4 -left-3 -rotate-12 z-20 pointer-events-none" />
+                  )}
                   <div
                     className={`border p-4 rounded-xl space-y-3.5 text-center relative ${
                       christmasActive && labelStyle === "christmas"

@@ -28,7 +28,10 @@ import { FastImage } from "@/components/FastImage";
 import { resolveProductPrimaryImage } from "@/lib/cmsImage";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useProducts } from "@/hooks/useProducts";
+import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { useCartStore } from "@/stores/useCartStore";
+import { ChristmasSantaHat } from "@/components/seasonal/ChristmasDecorations";
+import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 import { DEFAULT_FALLBACK_PRODUCTS } from "@/data/defaultProducts";
 import {
   TeaInfusionVisualizer,
@@ -256,6 +259,8 @@ export function PhoHienCulinaryView() {
   const router = useRouter();
   const { language } = useLanguageStore();
   const { products: apiProducts } = useProducts();
+  const { content: cmsContent } = useWebsiteContent();
+  const christmasActive = isChristmasThemeActive(cmsContent);
   const { addItem: addCartItem, closeCart } = useCartStore();
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
   const [selectedDetailProduct, setSelectedDetailProduct] = useState<ProductResponse | null>(null);
@@ -735,31 +740,32 @@ export function PhoHienCulinaryView() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-8 mb-12 items-stretch">
+          <div className={`grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-8 mb-12 items-stretch ${christmasActive ? "pt-3 sm:pt-4" : ""}`}>
             {showcaseProducts.map((prod, index) => {
               const imageSrc = resolveProductPrimaryImage(prod);
 
               return (
-                <div
-                  key={prod.id || index}
-                  className="bg-[#FCFBF7] rounded-2xl sm:rounded-3xl border border-[#E8DFC8] overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group h-full shadow-2xs"
-                >
-                  <div
-                    onClick={() => setSelectedDetailProduct(prod)}
-                    className="relative aspect-square w-full overflow-hidden bg-white/60 cursor-pointer"
-                    title={language === "en" ? "Click to view full product details" : "Nhấn để xem chi tiết bao quát sản phẩm"}
-                  >
-                    <FastImage
-                      src={imageSrc}
-                      fallbackSrc="/images/combo3sp.jpg"
-                      alt={prod.name}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, 33vw"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-white/90 backdrop-blur-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-primary border border-stone-200 shadow-xs z-10">
-                      {prod.size || (language === "en" ? "Standard" : "Chuẩn vị")}
-                    </div>
+                <div key={prod.id || index} className="relative group h-full">
+                  {christmasActive && (
+                    <ChristmasSantaHat className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14 absolute -top-3.5 -left-2.5 sm:-top-5 sm:-left-3.5 -rotate-12 z-20 pointer-events-none transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+                  )}
+                  <div className="bg-[#FCFBF7] rounded-2xl sm:rounded-3xl border border-[#E8DFC8] overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between h-full shadow-2xs">
+                    <div
+                      onClick={() => setSelectedDetailProduct(prod)}
+                      className="relative aspect-square w-full overflow-hidden bg-white/60 cursor-pointer"
+                      title={language === "en" ? "Click to view full product details" : "Nhấn để xem chi tiết bao quát sản phẩm"}
+                    >
+                      <FastImage
+                        src={imageSrc}
+                        fallbackSrc="/images/combo3sp.jpg"
+                        alt={prod.name}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, 33vw"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className={`absolute ${christmasActive ? "top-3.5 left-3.5 sm:top-4 sm:left-5" : "top-2 left-2 sm:top-3 sm:left-3"} bg-white/90 backdrop-blur-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-primary border border-stone-200 shadow-xs z-10`}>
+                        {prod.size || (language === "en" ? "Standard" : "Chuẩn vị")}
+                      </div>
                     {prod.isFavorite && (
                       <span className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-gradient-to-r from-red-600 to-rose-500 text-white text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-md flex items-center gap-1 z-10 border border-white/20">
                         <Heart className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 fill-white" />
@@ -841,6 +847,7 @@ export function PhoHienCulinaryView() {
                       </div>
                     </div>
                   </div>
+                </div>
                 </div>
               );
             })}

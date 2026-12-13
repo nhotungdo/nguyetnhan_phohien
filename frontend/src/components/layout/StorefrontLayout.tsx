@@ -3,12 +3,9 @@
 import { NavigationHeader } from "@/components/layout/NavigationHeader";
 import { GlobalFooter } from "@/components/layout/GlobalFooter";
 import { ChristmasSnowfall } from "@/components/seasonal/ChristmasSnowfall";
-import { ChristmasGiftWidget } from "@/components/seasonal/ChristmasGiftWidget";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
-import { useLanguageStore } from "@/stores/useLanguageStore";
 import {
   isChristmasSnowEnabled,
-  isChristmasGiftEnabled,
   isChristmasThemeActive,
 } from "@/lib/seasonalTheme";
 
@@ -19,11 +16,9 @@ interface StorefrontLayoutProps {
 
 export function StorefrontLayout({ children, headerOffset = true }: StorefrontLayoutProps) {
   const { content: cmsContent } = useWebsiteContent();
-  const { language } = useLanguageStore();
 
   const christmasActive = isChristmasThemeActive(cmsContent);
   const snowEnabled = isChristmasSnowEnabled(cmsContent);
-  const giftEnabled = isChristmasGiftEnabled(cmsContent);
 
   return (
     <div className="storefront min-h-screen bg-background text-foreground font-sans selection:bg-accent selection:text-accent-foreground w-full max-w-full overflow-x-clip flex flex-col justify-between">
@@ -41,12 +36,6 @@ export function StorefrontLayout({ children, headerOffset = true }: StorefrontLa
         {children}
       </main>
       <GlobalFooter />
-      {giftEnabled && (
-        <ChristmasGiftWidget
-          cmsContent={cmsContent}
-          language={language as "vi" | "en"}
-        />
-      )}
     </div>
   );
 }

@@ -18,6 +18,8 @@ import { EASE_OUT_EXPO } from "@/components/LandingMotion";
 import type { ProductResponse } from "@/types/api.types";
 import { DEFAULT_FALLBACK_PRODUCTS } from "@/data/defaultProducts";
 import { resolveProductPrimaryImage } from "@/lib/cmsImage";
+import { ChristmasSantaHat } from "@/components/seasonal/ChristmasDecorations";
+import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 
 interface ProductInteractiveShowcaseProps {
   products: ProductResponse[];
@@ -75,6 +77,7 @@ export function ProductInteractiveShowcase({
   targetProductId,
 }: ProductInteractiveShowcaseProps) {
   const prefersReducedMotion = useReducedMotion();
+  const christmasActive = isChristmasThemeActive(cmsContent);
   const displayProducts = products && products.length > 0 ? products : DEFAULT_FALLBACK_PRODUCTS;
   const [filterMode, setFilterMode] = useState<"all" | "favorite">("all");
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
@@ -242,7 +245,10 @@ export function ProductInteractiveShowcase({
             />
 
             {/* Cột Trái (Ảnh 3D Parallax + Hotspot Pins) */}
-            <div className="lg:col-span-5 flex flex-col items-center w-full min-w-0 max-w-full">
+            <div className="lg:col-span-5 flex flex-col items-center w-full min-w-0 max-w-full relative">
+              {christmasActive && (
+                <ChristmasSantaHat className="w-12 h-12 sm:w-14 sm:h-14 absolute -top-4 -left-2.5 sm:-top-5 sm:-left-3 -rotate-12 z-30 pointer-events-none transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+              )}
               <div
                 ref={cardRef}
                 onClick={() => setActiveHotspot(null)}

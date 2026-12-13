@@ -25,7 +25,7 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useWebsiteContent } from "@/hooks/useWebsiteContent";
 import { useCartStore } from "@/stores/useCartStore";
 import { resolveCmsImage } from "@/lib/cmsImage";
-import { ChristmasFooterLights } from "@/components/seasonal/ChristmasDecorations";
+import { ChristmasFooterLights, ChristmasSantaHat } from "@/components/seasonal/ChristmasDecorations";
 import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 
 export function GlobalFooter() {
@@ -285,19 +285,24 @@ export function GlobalFooter() {
                     style={{ fontFamily: "var(--font-dancing), cursive" }}
                     className="text-[32px] sm:text-[38px] font-bold text-[#F3D498] flex items-center gap-3"
                   >
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white flex items-center justify-center text-accent font-sans font-bold text-xs overflow-hidden border border-[#F3D498]/40 shadow-md relative shrink-0">
-                      <span className="absolute">NN</span>
-                      <FastImage
-                        src={resolveCmsImage(cmsContent.SiteLogo) || "/images/logo_emblem_circle.png"}
-                        fallbackSrc="/logo.jpg"
-                        alt="Nguyệt Nhãn Phố Hiến"
-                        fill
-                        sizes="64px"
-                        className="w-full h-full object-contain p-0.5 z-10"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
+                    <div className="relative shrink-0">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white flex items-center justify-center text-accent font-sans font-bold text-xs overflow-hidden border border-[#F3D498]/40 shadow-md relative">
+                        <span className="absolute">NN</span>
+                        <FastImage
+                          src={resolveCmsImage(cmsContent.SiteLogo) || "/images/logo_emblem_circle.png"}
+                          fallbackSrc="/logo.jpg"
+                          alt="Nguyệt Nhãn Phố Hiến"
+                          fill
+                          sizes="64px"
+                          className="w-full h-full object-contain p-0.5 z-10"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      </div>
+                      {isChristmasThemeActive(cmsContent) && (
+                        <ChristmasSantaHat className="w-8 h-8 sm:w-9 sm:h-9 absolute -top-3.5 -left-2.5 -rotate-12 z-20 pointer-events-none" />
+                      )}
                     </div>
                     <span className="leading-tight">Nguyệt Nhãn Phố Hiến</span>
                   </h3>

@@ -3,8 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ShoppingCart, Check, BookOpen, ChevronRight, Leaf, Flame, ShieldCheck, Award, Headphones, Eye, Heart, Gift } from "lucide-react";
-import { ChristmasPineSprig } from "@/components/seasonal/ChristmasDecorations";
+import { ArrowRight, ShoppingCart, Check, BookOpen, ChevronRight, Leaf, Flame, ShieldCheck, Award, Headphones, Eye, Heart } from "lucide-react";
+import {
+  ChristmasPineSprig,
+  ChristmasSantaHat,
+  ChristmasHangingOrnaments,
+  ChristmasSnowCap,
+} from "@/components/seasonal/ChristmasDecorations";
 import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 import { motion } from "framer-motion";
 import { EASE_OUT_EXPO } from "@/components/LandingMotion";
@@ -93,6 +98,8 @@ export function HomeView() {
           )}
         </div>
 
+        {christmasActive && <ChristmasHangingOrnaments />}
+
         <div className="container mx-auto px-4 md:px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center w-full max-w-full">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -105,8 +112,8 @@ export function HomeView() {
                 <span className="w-2 h-2 rounded-full bg-[#A61C45] shrink-0" />
                 <span>
                   {language === "en"
-                    ? "Pho Hien Christmas Gift Edition • 2026"
-                    : "Mùa Quà Giáng Sinh Phố Hiến • 2026"}
+                    ? "Nguyet Nhan Pho Hien • Merry Christmas"
+                    : "Nguyệt Nhãn Phố Hiến • Giáng Sinh An Lành"}
                 </span>
                 <ChristmasPineSprig className="w-4 h-4 shrink-0" />
               </div>
@@ -246,40 +253,34 @@ export function HomeView() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-8 items-stretch">
+          <div className={`grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 md:gap-8 items-stretch ${christmasActive ? "pt-3 sm:pt-4" : ""}`}>
             {displayProducts.map((prod, index) => {
               const imageSrc = resolveProductPrimaryImage(prod);
 
               return (
-                <div
-                  key={prod.id || index}
-                  className="bg-[#FCFBF7] rounded-2xl sm:rounded-3xl border border-[#E8DFC8] overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group h-full shadow-2xs"
-                >
-                  <div
-                    onClick={() => setSelectedDetailProduct(prod)}
-                    className="relative aspect-square w-full overflow-hidden bg-white/60 cursor-pointer"
-                    title={language === "en" ? "Click to view full product details" : "Nhấn để xem chi tiết bao quát sản phẩm"}
-                  >
-                    <FastImage
-                      src={imageSrc}
-                      fallbackSrc="/images/combo3sp.jpg"
-                      alt={prod.name}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, 33vw"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    {prod.size && (
-                      <span className="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 bg-primary/90 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs z-10">
-                        {prod.size}
-                      </span>
-                    )}
-
-                    {christmasActive && (prod.isFavorite || prod.name.toLowerCase().includes("lễ hộp") || prod.name.toLowerCase().includes("set")) && (
-                      <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-[#A61C45]/95 backdrop-blur-xs text-[#F3D498] text-[9.5px] sm:text-[11px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-sm border border-[#F3D498]/45 flex items-center gap-1 z-10">
-                        <Gift className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
-                        <span>{language === "en" ? "Xmas Gift" : "Quà Noel"}</span>
-                      </span>
-                    )}
+                <div key={prod.id || index} className="relative group h-full">
+                  {christmasActive && (
+                    <ChristmasSantaHat className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14 absolute -top-3.5 -left-2.5 sm:-top-5 sm:-left-3.5 -rotate-12 z-20 pointer-events-none transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+                  )}
+                  <div className="bg-[#FCFBF7] rounded-2xl sm:rounded-3xl border border-[#E8DFC8] overflow-hidden hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between h-full shadow-2xs">
+                    <div
+                      onClick={() => setSelectedDetailProduct(prod)}
+                      className="relative aspect-square w-full overflow-hidden bg-white/60 cursor-pointer"
+                      title={language === "en" ? "Click to view full product details" : "Nhấn để xem chi tiết bao quát sản phẩm"}
+                    >
+                      <FastImage
+                        src={imageSrc}
+                        fallbackSrc="/images/combo3sp.jpg"
+                        alt={prod.name}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, 33vw"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {prod.size && (
+                        <span className={`absolute ${christmasActive ? "top-3.5 left-3.5 sm:top-4 sm:left-5" : "top-2 left-2 sm:top-3.5 sm:left-3.5"} bg-primary/90 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs z-10`}>
+                          {prod.size}
+                        </span>
+                      )}
 
                     {prod.isFavorite && (
                       <span className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 bg-gradient-to-r from-red-600 to-rose-500 text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-md flex items-center gap-1 z-10 border border-white/20">
@@ -363,6 +364,7 @@ export function HomeView() {
                       </div>
                     </div>
                   </div>
+                  </div>
                 </div>
               );
             })}
@@ -372,8 +374,11 @@ export function HomeView() {
             <Link
               href="/san-pham"
               prefetch={true}
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold px-8 py-3.5 rounded-full transition-all shadow-md hover:scale-105 active:scale-95 text-sm sm:text-base"
+              className="relative inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-bold px-8 py-3.5 rounded-full transition-all shadow-md hover:scale-105 active:scale-95 text-sm sm:text-base"
             >
+              {christmasActive && (
+                <ChristmasSnowCap className="w-[82%] h-2.5 absolute -top-1.5 left-1/2 -translate-x-1/2 pointer-events-none" />
+              )}
               <span>Xem Toàn Bộ Sản Phẩm & Bảng So Sánh</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
