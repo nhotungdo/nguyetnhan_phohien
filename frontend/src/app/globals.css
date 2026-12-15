@@ -105,8 +105,27 @@
 }
 
 @keyframes christmas-twinkle {
-    0%, 100% { opacity: 0.6; }
+    0%, 100% { opacity: 0.72; }
     50% { opacity: 1; }
+}
+
+@keyframes christmas-bulb-glow {
+    0%, 100% {
+        filter: drop-shadow(0 0 3px var(--bulb-glow, #F59E0B)) brightness(0.95);
+    }
+    50% {
+        filter: drop-shadow(0 0 6px var(--bulb-glow, #F59E0B)) drop-shadow(0 0 14px var(--bulb-glow, #F59E0B)) brightness(1.32);
+    }
+}
+
+@keyframes christmas-halo-pulse {
+    0%, 100% { opacity: 0.38; transform: scale(0.88); }
+    50% { opacity: 0.92; transform: scale(1.22); }
+}
+
+@keyframes christmas-glint {
+    0%, 100% { opacity: 0.15; transform: scale(0.65); }
+    50% { opacity: 0.95; transform: scale(1.15); }
 }
 
 @keyframes christmas-sway {

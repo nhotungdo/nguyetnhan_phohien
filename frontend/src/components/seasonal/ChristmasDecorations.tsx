@@ -1,57 +1,158 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
+
+type BulbTone = "gold" | "amber" | "ruby" | "emerald";
 
 interface BulbSpec {
   x: number;
   y: number;
-  color: string;
-  glow: string;
+  tone: BulbTone;
   delay: string;
   duration: string;
 }
 
+const BULB_PALETTE: Record<
+  BulbTone,
+  { core: string; mid: string; outer: string; glow: string; halo: string }
+> = {
+  gold: {
+    core: "#FFFFFF",
+    mid: "#FDE68A",
+    outer: "#D97706",
+    glow: "#FBBF24",
+    halo: "#FDE047",
+  },
+  amber: {
+    core: "#FFFBEB",
+    mid: "#FBBF24",
+    outer: "#B45309",
+    glow: "#F59E0B",
+    halo: "#FB923C",
+  },
+  ruby: {
+    core: "#FFF1F2",
+    mid: "#FB7185",
+    outer: "#A61C45",
+    glow: "#F43F5E",
+    halo: "#E11D48",
+  },
+  emerald: {
+    core: "#ECFDF5",
+    mid: "#6EE7B7",
+    outer: "#0F3E30",
+    glow: "#34D399",
+    halo: "#10B981",
+  },
+};
+
 /**
- * Render một bóng đèn giọt nước thủy tinh có đui đồng (#A4723E),
- * tim đèn sáng ấm và quầng hào quang dịu.
+ * Định nghĩa bộ Radial Gradient phát sáng cục bộ cho từng SVG (tránh xung đột ID khi responsive ẩn/hiện).
  */
-function TeardropBulb({ bulb, scale = 1 }: { bulb: BulbSpec; scale?: number }) {
+function GlowingBulbDefs({ prefix }: { prefix: string }) {
+  return (
+    <defs>
+      {(Object.keys(BULB_PALETTE) as BulbTone[]).map((tone) => {
+        const c = BULB_PALETTE[tone];
+        return (
+          <React.Fragment key={tone}>
+            {/* Hào quang ánh sáng lan mềm xung quanh bóng */}
+            <radialGradient id={`${prefix}-halo-${tone}`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={c.core} stopOpacity="0.95" />
+              <stop offset="32%" stopColor={c.glow} stopOpacity="0.62" />
+              <stop offset="68%" stopColor={c.halo} stopOpacity="0.22" />
+              <stop offset="100%" stopColor={c.halo} stopOpacity="0" />
+            </radialGradient>
+
+            {/* Thân thủy tinh phát sáng từ tim đèn trắng nóng bên trong */}
+            <radialGradient id={`${prefix}-body-${tone}`} cx="45%" cy="42%" r="60%">
+              <stop offset="0%" stopColor={c.core} />
+              <stop offset="38%" stopColor={c.mid} />
+              <stop offset="100%" stopColor={c.outer} />
+            </radialGradient>
+          </React.Fragment>
+        );
+      })}
+    </defs>
+  );
+}
+
+/**
+ * Render một bóng đèn giọt nước thủy tinh PHÁT SÁNG THỰC SỰ:
+ * - Quầng hào quang radial tỏa ánh sáng ấm xung quanh.
+ * - Hiệu ứng drop-shadow bloom + tăng độ sáng (brightness) nhấp nháy nhịp thở.
+ * - Tim đèn trắng sáng + tia sao 4 cánh lấp lánh dịu tại đỉnh sáng.
+ */
+function TeardropBulb({
+  bulb,
+  prefix,
+  scale = 1,
+  haloScale = 1,
+}: {
+  bulb: BulbSpec;
+  prefix: string;
+  scale?: number;
+  haloScale?: number;
+}) {
+  const c = BULB_PALETTE[bulb.tone];
+  const glowStyle = {
+    ["--bulb-glow" as string]: c.glow,
+    animation: `christmas-bulb-glow ${bulb.duration} ease-in-out ${bulb.delay} infinite`,
+  } as React.CSSProperties;
+
   return (
     <g transform={`translate(${bulb.x}, ${bulb.y}) scale(${scale})`}>
-      {/* Quầng sáng mềm lan tỏa */}
-      <circle
-        cx="0"
-        cy="9"
-        r="10"
-        fill={bulb.glow}
-        opacity="0.22"
-        style={{
-          animation: `christmas-twinkle ${bulb.duration} ease-in-out ${bulb.delay} infinite`,
-        }}
-      />
-      {/* Cuống dây & đui đèn vàng đồng */}
-      <line x1="0" y1="0" x2="0" y2="3" stroke="#A4723E" strokeWidth="1.2" />
-      <rect x="-2.2" y="2.5" width="4.4" height="3.2" rx="0.9" fill="#A4723E" />
-      {/* Thân bóng đèn hình giọt nước */}
-      <path
-        d="M0 5.4 C2.9 5.4 4.2 8.2 3.8 10.6 C3.4 13.1 1.8 14.8 0 15.2 C-1.8 14.8 -3.4 13.1 -3.8 10.6 C-4.2 8.2 -2.9 5.4 0 5.4 Z"
-        fill={bulb.color}
-        stroke="#A4723E"
-        strokeWidth="0.6"
-        style={{
-          animation: `christmas-twinkle ${bulb.duration} ease-in-out ${bulb.delay} infinite`,
-        }}
-      />
-      {/* Điểm bắt sáng thủy tinh bên trong bóng */}
-      <ellipse
-        cx="-1.1"
-        cy="8.9"
-        rx="0.95"
-        ry="2"
-        fill="#FFFFFF"
-        opacity="0.65"
-        transform="rotate(-12 -1.1 8.9)"
-      />
+      {/* Quầng sáng lan tỏa mềm (radial bloom) */}
+      <g transform="translate(0, 10.5)">
+        <circle
+          cx="0"
+          cy="0"
+          r={18 * haloScale}
+          fill={`url(#${prefix}-halo-${bulb.tone})`}
+          style={{
+            transformOrigin: "0px 0px",
+            animation: `christmas-halo-pulse ${bulb.duration} ease-in-out ${bulb.delay} infinite`,
+          }}
+        />
+      </g>
+
+      {/* Đui đèn đồng (#A4723E) */}
+      <line x1="0" y1="0" x2="0" y2="3.2" stroke="#A4723E" strokeWidth="1.2" />
+      <rect x="-2.4" y="2.6" width="4.8" height="3.4" rx="1" fill="#A4723E" />
+
+      {/* Thân bóng đèn phát sáng mạnh với drop-shadow bloom */}
+      <g style={glowStyle}>
+        <path
+          d="M0 5.5 C3.2 5.5 4.7 8.4 4.2 11.1 C3.7 13.7 2 15.6 0 16.1 C-2 15.6 -3.7 13.7 -4.2 11.1 C-4.7 8.4 -3.2 5.5 0 5.5 Z"
+          fill={`url(#${prefix}-body-${bulb.tone})`}
+          stroke={c.mid}
+          strokeWidth="0.65"
+        />
+        {/* Tim đèn trắng rực bên trong */}
+        <ellipse cx="0" cy="10.2" rx="1.5" ry="2.6" fill="#FFFFFF" opacity="0.92" />
+        {/* Điểm phản chiếu thủy tinh */}
+        <ellipse
+          cx="-1.4"
+          cy="9"
+          rx="0.85"
+          ry="1.8"
+          fill="#FFFFFF"
+          opacity="0.85"
+          transform="rotate(-14 -1.4 9)"
+        />
+      </g>
+
+      {/* Tia sao lấp lánh 4 cánh khi bóng đạt đỉnh sáng */}
+      <g transform="translate(0, 10.4)">
+        <path
+          d="M0 -6.5 L0.8 -0.8 L6.5 0 L0.8 0.8 L0 6.5 L-0.8 0.8 L-6.5 0 L-0.8 -0.8 Z"
+          fill="#FFFFFF"
+          style={{
+            transformOrigin: "0px 0px",
+            animation: `christmas-glint ${bulb.duration} ease-in-out ${bulb.delay} infinite`,
+          }}
+        />
+      </g>
     </g>
   );
 }
@@ -69,6 +170,7 @@ export function ChristmasSantaHat({
   className?: string;
   flip?: boolean;
 }) {
+  const uid = useId().replace(/:/g, "");
   return (
     <svg
       viewBox="0 0 64 56"
@@ -77,12 +179,12 @@ export function ChristmasSantaHat({
       className={`${className} ${flip ? "-scale-x-100" : ""} drop-shadow-[0_3px_6px_rgba(9,35,27,0.22)]`}
     >
       <defs>
-        <linearGradient id="nn-santa-red" x1="12" y1="8" x2="50" y2="42" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`${uid}-red`} x1="12" y1="8" x2="50" y2="42" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#C12452" />
           <stop offset="60%" stopColor="#A61C45" />
           <stop offset="100%" stopColor="#7C1333" />
         </linearGradient>
-        <linearGradient id="nn-santa-fur" x1="6" y1="36" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`${uid}-fur`} x1="6" y1="36" x2="54" y2="50" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" />
           <stop offset="100%" stopColor="#F4EFE6" />
         </linearGradient>
@@ -91,7 +193,7 @@ export function ChristmasSantaHat({
       {/* Thân mũ cong mềm mại */}
       <path
         d="M11 39C13 21 24 9 39 10C48 10.6 54 17 55 24C50 20 44 20 39 23C43 27 45 33 45 39H11Z"
-        fill="url(#nn-santa-red)"
+        fill={`url(#${uid}-red)`}
         stroke="#7C1333"
         strokeWidth="1.2"
         strokeLinejoin="round"
@@ -111,7 +213,7 @@ export function ChristmasSantaHat({
         cx="55.5"
         cy="25.5"
         r="5.2"
-        fill="url(#nn-santa-fur)"
+        fill={`url(#${uid}-fur)`}
         stroke="#E8DFC8"
         strokeWidth="1.2"
       />
@@ -123,7 +225,7 @@ export function ChristmasSantaHat({
         width="43"
         height="11.5"
         rx="5.75"
-        fill="url(#nn-santa-fur)"
+        fill={`url(#${uid}-fur)`}
         stroke="#E8DFC8"
         strokeWidth="1.2"
       />
@@ -141,46 +243,30 @@ export function ChristmasSantaHat({
 }
 
 /**
- * LỚP 1: Dây bóng đèn giọt nước mảnh bám sát ngay mép dưới thanh NavigationHeader (top-full).
- * Không bao giờ bị Header che khuất, tự động thích ứng Mobile (8 bóng) & Desktop (18 bóng).
+ * LỚP 1: Dây bóng đèn giọt nước phát sáng bám sát ngay mép dưới thanh NavigationHeader (top-full).
+ * Không bị Header che khuất, dùng ID riêng biệt cho bản Desktop & Mobile để gradient phát sáng luôn hiển thị.
  */
 export function ChristmasHeaderLights() {
-  const palette = [
-    { color: "#F3D498", glow: "#F3D498" },
-    { color: "#A61C45", glow: "#E11D48" },
-    { color: "#D97706", glow: "#F59E0B" },
-    { color: "#0F3E30", glow: "#34D399" },
-  ];
+  const uid = useId().replace(/:/g, "");
+  const tones: BulbTone[] = ["gold", "ruby", "amber", "emerald"];
 
-  // 18 bóng đèn cho Desktop / Tablet (viewBox 1440 x 30)
-  const desktopBulbs: BulbSpec[] = Array.from({ length: 18 }, (_, i) => {
-    const x = 40 + i * 80;
-    const isValley = i % 2 === 1;
-    const p = palette[i % palette.length];
-    return {
-      x,
-      y: isValley ? 10 : 5,
-      color: p.color,
-      glow: p.glow,
-      delay: `${((i * 0.45) % 3.6).toFixed(2)}s`,
-      duration: `${(3.4 + (i % 3) * 0.55).toFixed(2)}s`,
-    };
-  });
+  // 18 bóng đèn cho Desktop / Tablet (viewBox 1440 x 36)
+  const desktopBulbs: BulbSpec[] = Array.from({ length: 18 }, (_, i) => ({
+    x: 40 + i * 80,
+    y: i % 2 === 1 ? 10 : 5,
+    tone: tones[i % tones.length],
+    delay: `${((i * 0.42) % 3.4).toFixed(2)}s`,
+    duration: `${(2.8 + (i % 3) * 0.55).toFixed(2)}s`,
+  }));
 
-  // 8 bóng đèn thoáng gọn cho Mobile (viewBox 400 x 26)
-  const mobileBulbs: BulbSpec[] = Array.from({ length: 8 }, (_, i) => {
-    const x = 25 + i * 50;
-    const isValley = i % 2 === 1;
-    const p = palette[i % palette.length];
-    return {
-      x,
-      y: isValley ? 8 : 4,
-      color: p.color,
-      glow: p.glow,
-      delay: `${((i * 0.5) % 3.2).toFixed(2)}s`,
-      duration: `${(3.6 + (i % 3) * 0.5).toFixed(2)}s`,
-    };
-  });
+  // 8 bóng đèn thoáng gọn cho Mobile (viewBox 400 x 32)
+  const mobileBulbs: BulbSpec[] = Array.from({ length: 8 }, (_, i) => ({
+    x: 25 + i * 50,
+    y: i % 2 === 1 ? 8 : 4,
+    tone: tones[i % tones.length],
+    delay: `${((i * 0.48) % 3.0).toFixed(2)}s`,
+    duration: `${(2.9 + (i % 3) * 0.5).toFixed(2)}s`,
+  }));
 
   return (
     <div
@@ -189,37 +275,39 @@ export function ChristmasHeaderLights() {
     >
       {/* Phiên bản Desktop / Tablet */}
       <svg
-        viewBox="0 0 1440 30"
+        viewBox="0 0 1440 36"
         preserveAspectRatio="xMidYMin slice"
-        className="hidden sm:block w-full h-[26px] md:h-[28px] overflow-visible"
+        className="hidden sm:block w-full h-[32px] md:h-[36px] overflow-visible"
       >
+        <GlowingBulbDefs prefix={`${uid}-dt`} />
         <path
           d="M0,1 Q80,14 160,2 T320,2 T480,2 T640,2 T800,2 T960,2 T1120,2 T1280,2 T1440,1"
           fill="none"
           stroke="#A4723E"
-          strokeWidth="1.2"
-          strokeOpacity="0.65"
+          strokeWidth="1.25"
+          strokeOpacity="0.7"
         />
         {desktopBulbs.map((b, idx) => (
-          <TeardropBulb key={idx} bulb={b} scale={0.9} />
+          <TeardropBulb key={idx} bulb={b} prefix={`${uid}-dt`} scale={0.96} haloScale={1.05} />
         ))}
       </svg>
 
       {/* Phiên bản Mobile tinh gọn */}
       <svg
-        viewBox="0 0 400 26"
+        viewBox="0 0 400 32"
         preserveAspectRatio="xMidYMin slice"
-        className="block sm:hidden w-full h-[22px] overflow-visible"
+        className="block sm:hidden w-full h-[28px] overflow-visible"
       >
+        <GlowingBulbDefs prefix={`${uid}-mb`} />
         <path
           d="M0,1 Q50,12 100,2 T200,2 T300,2 T400,1"
           fill="none"
           stroke="#A4723E"
-          strokeWidth="1.1"
-          strokeOpacity="0.6"
+          strokeWidth="1.15"
+          strokeOpacity="0.65"
         />
         {mobileBulbs.map((b, idx) => (
-          <TeardropBulb key={idx} bulb={b} scale={0.78} />
+          <TeardropBulb key={idx} bulb={b} prefix={`${uid}-mb`} scale={0.82} haloScale={0.95} />
         ))}
       </svg>
     </div>
@@ -227,221 +315,265 @@ export function ChristmasHeaderLights() {
 }
 
 /**
- * LỚP 2: Cụm quả châu & bóng đèn pha lê treo thả so le ngay dưới chân Header ở khu vực Hero.
- * - Bắt đầu neo ở top-[106px] sm:top-[114px] nên hiển thị trọn vẹn 100%, không bị Header che khuất.
- * - Góc phải (md+): 5 quả châu & bóng đèn phát sáng đan xen độ dài tự nhiên.
- * - Góc trái (xl+): 2 bóng đèn vàng kim mảnh tạo vòm sáng cân đối 2 bên khung hình.
+ * Helper bóng đèn giọt pha lê treo dây dài phát sáng rực rỡ (dùng cho cụm Hero).
+ */
+function HangingGlowingBulb({
+  cordLength,
+  tone,
+  widthClass,
+  swayDuration,
+  swayDelay,
+  glowDuration,
+  glowDelay,
+  variant = "teardrop",
+}: {
+  cordLength: number;
+  tone: BulbTone;
+  widthClass: string;
+  swayDuration: string;
+  swayDelay: string;
+  glowDuration: string;
+  glowDelay: string;
+  variant?: "teardrop" | "bauble";
+}) {
+  const uid = useId().replace(/:/g, "");
+  const c = BULB_PALETTE[tone];
+  const centerY = cordLength + 20;
+  const viewBoxHeight = cordLength + 56;
+
+  const bulbGlowStyle = {
+    ["--bulb-glow" as string]: c.glow,
+    animation: `christmas-bulb-glow ${glowDuration} ease-in-out ${glowDelay} infinite`,
+  } as React.CSSProperties;
+
+  return (
+    <svg
+      viewBox={`0 0 64 ${viewBoxHeight}`}
+      className={`${widthClass} h-auto origin-top overflow-visible`}
+      style={{ animation: `christmas-sway ${swayDuration} ease-in-out ${swayDelay} infinite` }}
+    >
+      <GlowingBulbDefs prefix={uid} />
+
+      {/* Dây treo vàng đồng */}
+      <line
+        x1="32"
+        y1="0"
+        x2="32"
+        y2={cordLength}
+        stroke="#A4723E"
+        strokeWidth="1.35"
+        strokeOpacity="0.78"
+      />
+
+      {/* Hào quang ánh sáng phát tỏa rộng quanh bóng */}
+      <g transform={`translate(32, ${centerY})`}>
+        <circle
+          cx="0"
+          cy="0"
+          r="29"
+          fill={`url(#${uid}-halo-${tone})`}
+          style={{
+            transformOrigin: "0px 0px",
+            animation: `christmas-halo-pulse ${glowDuration} ease-in-out ${glowDelay} infinite`,
+          }}
+        />
+      </g>
+
+      {/* Đui đèn vàng đồng */}
+      <rect x="27.5" y={cordLength - 1} width="9" height="5.5" rx="1.5" fill="#A4723E" />
+
+      {/* Thân đèn hoặc quả châu phát sáng */}
+      <g style={bulbGlowStyle}>
+        {variant === "teardrop" ? (
+          <>
+            <path
+              d={`M32 ${cordLength + 4} C39.5 ${cordLength + 4} 43.5 ${cordLength + 12} 42 ${cordLength + 20} C40.5 ${cordLength + 28} 36.5 ${cordLength + 33.5} 32 ${cordLength + 35.5} C27.5 ${cordLength + 33.5} 23.5 ${cordLength + 28} 22 ${cordLength + 20} C20.5 ${cordLength + 12} 24.5 ${cordLength + 4} 32 ${cordLength + 4} Z`}
+              fill={`url(#${uid}-body-${tone})`}
+              stroke={c.mid}
+              strokeWidth="1"
+            />
+            <ellipse cx="32" cy={centerY - 1} rx="3.2" ry="6.2" fill="#FFFFFF" opacity="0.88" />
+            <ellipse
+              cx="28.2"
+              cy={centerY - 4}
+              rx="1.8"
+              ry="4.2"
+              fill="#FFFFFF"
+              opacity="0.75"
+              transform={`rotate(-14 28.2 ${centerY - 4})`}
+            />
+          </>
+        ) : (
+          <>
+            <circle
+              cx="32"
+              cy={centerY}
+              r="15"
+              fill={`url(#${uid}-body-${tone})`}
+              stroke="#F3D498"
+              strokeWidth="1.2"
+            />
+            <path
+              d={`M20 ${centerY - 2} Q32 ${centerY + 7} 44 ${centerY - 2}`}
+              fill="none"
+              stroke="#F3D498"
+              strokeWidth="1.15"
+              strokeOpacity="0.85"
+            />
+            <circle cx="27.5" cy={centerY - 5} r="3.2" fill="#FFFFFF" opacity="0.75" />
+            <circle cx="32" cy={centerY + 1} r="2.6" fill="#FFFFFF" opacity="0.55" />
+          </>
+        )}
+      </g>
+
+      {/* Tia sáng 4 cánh lung linh trên bóng */}
+      <g transform={`translate(32, ${centerY - 2})`}>
+        <path
+          d="M0 -11 L1.2 -1.2 L11 0 L1.2 1.2 L0 11 L-1.2 1.2 L-11 0 L-1.2 -1.2 Z"
+          fill="#FFFFFF"
+          style={{
+            transformOrigin: "0px 0px",
+            animation: `christmas-glint ${glowDuration} ease-in-out ${glowDelay} infinite`,
+          }}
+        />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * LỚP 2: Cụm bóng đèn & quả châu phát sáng treo thả so le ngay dưới chân Header ở khu vực Hero.
+ * - Bắt đầu neo ở top-[106px] sm:top-[110px] nên hiển thị trọn vẹn 100%, không bao giờ bị Header che khuất.
  */
 export function ChristmasHangingOrnaments() {
   return (
     <>
-      {/* CỤM GÓC TRÁI (2 bóng đèn vàng kim điểm nhẹ trên màn hình lớn xl+) */}
+      {/* CỤM GÓC TRÁI (2 bóng đèn phát sáng điểm nhẹ trên màn hình lớn xl+) */}
       <div
         aria-hidden="true"
-        className="hidden xl:flex items-start gap-3.5 pointer-events-none select-none absolute top-[108px] left-4 2xl:left-10 z-20"
+        className="hidden xl:flex items-start gap-1 pointer-events-none select-none absolute top-[108px] left-2 2xl:left-8 z-20"
       >
-        {/* Bóng đèn thủy tinh vàng kim dài */}
-        <svg
-          viewBox="0 0 34 108"
-          className="w-7 h-auto origin-top"
-          style={{ animation: "christmas-sway 5.6s ease-in-out 0.2s infinite" }}
-        >
-          <line x1="17" y1="0" x2="17" y2="62" stroke="#A4723E" strokeWidth="1.2" strokeOpacity="0.7" />
-          <circle
-            cx="17"
-            cy="80"
-            r="16"
-            fill="#F3D498"
-            opacity="0.22"
-            style={{ animation: "christmas-twinkle 3.8s ease-in-out 0.3s infinite" }}
-          />
-          <rect x="13" y="61" width="8" height="5" rx="1.4" fill="#A4723E" />
-          <path
-            d="M17 66 C23 66 26.5 72.5 25.5 79 C24.5 85.5 21 90 17 91.5 C13 90 9.5 85.5 8.5 79 C7.5 72.5 11 66 17 66 Z"
-            fill="#F3D498"
-            stroke="#A4723E"
-            strokeWidth="1"
-          />
-          <ellipse cx="14.5" cy="75" rx="2" ry="4.5" fill="#FFFFFF" opacity="0.65" transform="rotate(-12 14.5 75)" />
-        </svg>
-
-        {/* Bóng đèn đỏ sen ngắn hơn */}
-        <svg
-          viewBox="0 0 32 78"
-          className="w-6 h-auto origin-top"
-          style={{ animation: "christmas-sway 6.4s ease-in-out 1.1s infinite" }}
-        >
-          <line x1="16" y1="0" x2="16" y2="38" stroke="#A4723E" strokeWidth="1.2" strokeOpacity="0.7" />
-          <circle
-            cx="16"
-            cy="55"
-            r="14"
-            fill="#A61C45"
-            opacity="0.18"
-            style={{ animation: "christmas-twinkle 4.2s ease-in-out 1.2s infinite" }}
-          />
-          <rect x="12.5" y="37" width="7" height="4.5" rx="1.2" fill="#F3D498" stroke="#A4723E" strokeWidth="0.8" />
-          <circle cx="16" cy="54" r="12" fill="#A61C45" stroke="#F3D498" strokeWidth="1" />
-          <circle cx="12.5" cy="50" r="2" fill="#FAF8F5" opacity="0.5" />
-        </svg>
+        <HangingGlowingBulb
+          cordLength={58}
+          tone="gold"
+          widthClass="w-12"
+          swayDuration="5.6s"
+          swayDelay="0.2s"
+          glowDuration="3.0s"
+          glowDelay="0.3s"
+          variant="teardrop"
+        />
+        <HangingGlowingBulb
+          cordLength={36}
+          tone="ruby"
+          widthClass="w-11"
+          swayDuration="6.4s"
+          swayDelay="1.1s"
+          glowDuration="3.6s"
+          glowDelay="1.2s"
+          variant="bauble"
+        />
       </div>
 
-      {/* CỤM GÓC PHẢI (5 bóng đèn & quả châu so le — chủ đạo trên md+) */}
+      {/* CỤM GÓC PHẢI (5 bóng đèn & quả châu phát sáng so le — chủ đạo trên md+) */}
       <div
         aria-hidden="true"
-        className="hidden md:flex items-start gap-3 lg:gap-4 pointer-events-none select-none absolute top-[106px] sm:top-[110px] right-4 lg:right-10 xl:right-14 z-20"
+        className="hidden md:flex items-start gap-0.5 lg:gap-1 pointer-events-none select-none absolute top-[106px] sm:top-[110px] right-2 lg:right-8 xl:right-12 z-20"
       >
-        {/* 1. Bóng đèn pha lê vàng ấm (ngắn) */}
-        <svg
-          viewBox="0 0 32 76"
-          className="w-6 lg:w-7 h-auto origin-top"
-          style={{ animation: "christmas-sway 5.2s ease-in-out 0s infinite" }}
-        >
-          <line x1="16" y1="0" x2="16" y2="36" stroke="#A4723E" strokeWidth="1.2" strokeOpacity="0.7" />
-          <circle
-            cx="16"
-            cy="52"
-            r="14"
-            fill="#F3D498"
-            opacity="0.25"
-            style={{ animation: "christmas-twinkle 3.5s ease-in-out 0.2s infinite" }}
-          />
-          <rect x="12.5" y="35" width="7" height="4.5" rx="1.2" fill="#A4723E" />
-          <path
-            d="M16 39.5 C21 39.5 24 45 23 50.5 C22 56 19.2 59.5 16 61 C12.8 59.5 10 56 9 50.5 C8 45 11 39.5 16 39.5 Z"
-            fill="#F3D498"
-            stroke="#A4723E"
-            strokeWidth="1"
-          />
-          <ellipse cx="13.8" cy="47.5" rx="1.7" ry="3.8" fill="#FFFFFF" opacity="0.7" transform="rotate(-12 13.8 47.5)" />
-        </svg>
-
-        {/* 2. Quả châu Đỏ Sen Cung Đình (dài) */}
-        <svg
-          viewBox="0 0 38 112"
-          className="w-8 lg:w-9 h-auto origin-top"
-          style={{ animation: "christmas-sway 6.1s ease-in-out 0.8s infinite" }}
-        >
-          <line x1="19" y1="0" x2="19" y2="66" stroke="#A4723E" strokeWidth="1.2" strokeOpacity="0.7" />
-          <circle
-            cx="19"
-            cy="86"
-            r="18"
-            fill="#A61C45"
-            opacity="0.16"
-            style={{ animation: "christmas-twinkle 4.4s ease-in-out 0.9s infinite" }}
-          />
-          <rect x="15" y="65" width="8" height="5" rx="1.5" fill="#F3D498" stroke="#A4723E" strokeWidth="0.9" />
-          <circle cx="19" cy="86" r="15.5" fill="#A61C45" stroke="#F3D498" strokeWidth="1.1" />
-          <path d="M10 82Q19 90 28 82" fill="none" stroke="#F3D498" strokeWidth="1.1" strokeOpacity="0.8" />
-          <circle cx="14" cy="80" r="2.2" fill="#FAF8F5" opacity="0.48" />
-        </svg>
-
-        {/* 3. Quả châu Vàng Mật Hổ Phách (trung bình) */}
-        <svg
-          viewBox="0 0 34 86"
-          className="w-7 lg:w-8 h-auto origin-top"
-          style={{ animation: "christmas-sway 5.5s ease-in-out 1.4s infinite" }}
-        >
-          <line x1="17" y1="0" x2="17" y2="46" stroke="#A4723E" strokeWidth="1.2" strokeOpacity="0.7" />
-          <circle
-            cx="17"
-            cy="64"
-            r="16"
-            fill="#D97706"
-            opacity="0.22"
-            style={{ animation: "christmas-twinkle 3.8s ease-in-out 1.5s infinite" }}
-          />
-          <rect x="13.5" y="45" width="7" height="4.5" rx="1.2" fill="#A4723E" />
-          <circle cx="17" cy="63" r="13.5" fill="#D97706" stroke="#F3D498" strokeWidth="1.1" />
-          <circle cx="17" cy="63" r="8.5" fill="none" stroke="#F3D498" strokeWidth="0.9" strokeDasharray="2 2.5" />
-          <circle cx="13" cy="58" r="2.1" fill="#FFFFFF" opacity="0.5" />
-        </svg>
-
-        {/* 4. Bóng đèn giọt vàng hổ phách phát sáng (dài) */}
-        <svg
-          viewBox="0 0 34 104"
-          className="w-7 lg:w-8 h-auto origin-top"
-          style={{ animation: "christmas-sway 6.5s ease-in-out 0.4s infinite" }}
-        >
-          <line x1="17" y1="0" x2="17" y2="60" stroke="#A4723E" strokeWidth="1.2" strokeOpacity="0.7" />
-          <circle
-            cx="17"
-            cy="78"
-            r="16"
-            fill="#F3D498"
-            opacity="0.26"
-            style={{ animation: "christmas-twinkle 3.2s ease-in-out 0.5s infinite" }}
-          />
-          <rect x="13" y="59" width="8" height="5" rx="1.4" fill="#A4723E" />
-          <path
-            d="M17 64 C22.8 64 26 70 25 76.5 C24 83 20.8 87.5 17 89 C13.2 87.5 10 83 9 76.5 C8 70 11.2 64 17 64 Z"
-            fill="#F59E0B"
-            stroke="#F3D498"
-            strokeWidth="1"
-          />
-          <ellipse cx="14.5" cy="73" rx="1.9" ry="4.2" fill="#FFFFFF" opacity="0.65" transform="rotate(-12 14.5 73)" />
-        </svg>
-
-        {/* 5. Quả châu Xanh Ngọc Bích Cung Đình (trung bình - ngắn) */}
-        <svg
-          viewBox="0 0 34 90"
-          className="w-7 lg:w-8 h-auto origin-top"
-          style={{ animation: "christmas-sway 5.8s ease-in-out 1.9s infinite" }}
-        >
-          <line x1="17" y1="0" x2="17" y2="50" stroke="#A4723E" strokeWidth="1.2" strokeOpacity="0.7" />
-          <rect x="13.5" y="49" width="7" height="4.5" rx="1.2" fill="#F3D498" stroke="#A4723E" strokeWidth="0.9" />
-          <circle cx="17" cy="68" r="14" fill="#0F3E30" stroke="#F3D498" strokeWidth="1.1" />
-          <path d="M9 68H25" stroke="#F3D498" strokeWidth="1" strokeOpacity="0.75" />
-          <circle cx="17" cy="68" r="2.3" fill="#F3D498" />
-        </svg>
+        <HangingGlowingBulb
+          cordLength={34}
+          tone="gold"
+          widthClass="w-11 lg:w-12"
+          swayDuration="5.2s"
+          swayDelay="0s"
+          glowDuration="2.8s"
+          glowDelay="0.2s"
+          variant="teardrop"
+        />
+        <HangingGlowingBulb
+          cordLength={66}
+          tone="ruby"
+          widthClass="w-12 lg:w-14"
+          swayDuration="6.1s"
+          swayDelay="0.8s"
+          glowDuration="3.5s"
+          glowDelay="0.9s"
+          variant="bauble"
+        />
+        <HangingGlowingBulb
+          cordLength={46}
+          tone="amber"
+          widthClass="w-11 lg:w-13"
+          swayDuration="5.5s"
+          swayDelay="1.4s"
+          glowDuration="3.1s"
+          glowDelay="1.5s"
+          variant="bauble"
+        />
+        <HangingGlowingBulb
+          cordLength={60}
+          tone="gold"
+          widthClass="w-11 lg:w-13"
+          swayDuration="6.5s"
+          swayDelay="0.4s"
+          glowDuration="2.7s"
+          glowDelay="0.5s"
+          variant="teardrop"
+        />
+        <HangingGlowingBulb
+          cordLength={42}
+          tone="emerald"
+          widthClass="w-11 lg:w-13"
+          swayDuration="5.8s"
+          swayDelay="1.9s"
+          glowDuration="3.4s"
+          glowDelay="1.9s"
+          variant="bauble"
+        />
       </div>
     </>
   );
 }
 
 /**
- * LỚP 3A: Dây bóng đèn vàng ấm – đỏ sen mảnh vắt ngang phía trên phân khu nổi bật
- * (VD: Bộ Sưu Tập Sản Phẩm Tiêu Biểu) để ánh đèn Giáng Sinh lan tỏa hài hòa xuống thân trang.
+ * LỚP 3A: Dây bóng đèn phát sáng vàng ấm – đỏ sen vắt ngang phía trên mục Sản Phẩm.
  */
 export function ChristmasSectionLights() {
-  const palette = [
-    { color: "#F3D498", glow: "#F3D498" },
-    { color: "#D97706", glow: "#F59E0B" },
-    { color: "#A61C45", glow: "#E11D48" },
-  ];
+  const uid = useId().replace(/:/g, "");
+  const tones: BulbTone[] = ["gold", "ruby", "amber"];
 
   const bulbs: BulbSpec[] = [
-    { x: 75, y: 11, ...palette[0], delay: "0s", duration: "3.6s" },
-    { x: 165, y: 17, ...palette[2], delay: "0.6s", duration: "4.2s" },
-    { x: 255, y: 12, ...palette[1], delay: "1.2s", duration: "3.8s" },
-    { x: 345, y: 18, ...palette[0], delay: "1.8s", duration: "4.0s" },
-    { x: 435, y: 12, ...palette[2], delay: "0.4s", duration: "3.5s" },
-    { x: 525, y: 18, ...palette[1], delay: "1.0s", duration: "4.4s" },
-    { x: 615, y: 12, ...palette[0], delay: "1.6s", duration: "3.7s" },
-    { x: 705, y: 17, ...palette[2], delay: "2.2s", duration: "4.1s" },
-    { x: 795, y: 11, ...palette[1], delay: "0.8s", duration: "3.9s" },
+    { x: 75, y: 11, tone: tones[0], delay: "0s", duration: "2.9s" },
+    { x: 165, y: 17, tone: tones[1], delay: "0.6s", duration: "3.5s" },
+    { x: 255, y: 12, tone: tones[2], delay: "1.2s", duration: "3.1s" },
+    { x: 345, y: 18, tone: tones[0], delay: "1.8s", duration: "3.3s" },
+    { x: 435, y: 12, tone: tones[1], delay: "0.4s", duration: "2.8s" },
+    { x: 525, y: 18, tone: tones[2], delay: "1.0s", duration: "3.6s" },
+    { x: 615, y: 12, tone: tones[0], delay: "1.6s", duration: "3.0s" },
+    { x: 705, y: 17, tone: tones[1], delay: "2.2s", duration: "3.4s" },
+    { x: 795, y: 11, tone: tones[2], delay: "0.8s", duration: "3.2s" },
   ];
 
   return (
     <div
       aria-hidden="true"
-      className="w-full max-w-4xl mx-auto px-4 mb-4 sm:mb-6 pointer-events-none select-none overflow-hidden"
+      className="w-full max-w-4xl mx-auto px-4 mb-4 sm:mb-6 pointer-events-none select-none overflow-visible"
     >
       <svg
-        viewBox="0 0 870 36"
+        viewBox="0 0 870 46"
         preserveAspectRatio="xMidYMin meet"
-        className="w-full h-7 sm:h-9 overflow-visible"
+        className="w-full h-10 sm:h-12 overflow-visible"
       >
+        <GlowingBulbDefs prefix={uid} />
         <path
           d="M10,6 Q115,24 220,9 T435,9 T650,9 T860,6"
           fill="none"
           stroke="#A4723E"
-          strokeWidth="1.2"
-          strokeOpacity="0.55"
+          strokeWidth="1.25"
+          strokeOpacity="0.6"
         />
         {bulbs.map((b, idx) => (
-          <TeardropBulb key={idx} bulb={b} scale={0.95} />
+          <TeardropBulb key={idx} bulb={b} prefix={uid} scale={1.0} haloScale={1.15} />
         ))}
       </svg>
     </div>
@@ -469,50 +601,41 @@ export function ChristmasSnowCap({ className = "w-full h-3" }: { className?: str
 }
 
 /**
- * LỚP 3B: Dây đèn giọt nước phát sáng ấm áp chạy dọc viền trên của Footer (#09231B).
- * Sử dụng đúng tông Vàng Kim Ánh Trăng (#F3D498), Vàng Mật (#D97706) & Đỏ Sen (#A61C45).
+ * LỚP 3B: Dây đèn giọt nước phát sáng rực rỡ trên nền Xanh Ngọc Đêm của Footer (#09231B).
  */
 export function ChristmasFooterLights() {
-  const palette = [
-    { color: "#F3D498", glow: "#F3D498" },
-    { color: "#D97706", glow: "#F59E0B" },
-    { color: "#A61C45", glow: "#F43F5E" },
-  ];
+  const uid = useId().replace(/:/g, "");
+  const tones: BulbTone[] = ["gold", "amber", "ruby", "gold"];
 
-  const bulbs: BulbSpec[] = Array.from({ length: 17 }, (_, i) => {
-    const x = 45 + i * 70;
-    const isValley = i % 2 === 1;
-    const p = palette[i % palette.length];
-    return {
-      x,
-      y: isValley ? 15 : 8,
-      color: p.color,
-      glow: p.glow,
-      delay: `${((i * 0.4) % 3.2).toFixed(2)}s`,
-      duration: `${(3.2 + (i % 3) * 0.6).toFixed(2)}s`,
-    };
-  });
+  const bulbs: BulbSpec[] = Array.from({ length: 17 }, (_, i) => ({
+    x: 45 + i * 70,
+    y: i % 2 === 1 ? 15 : 8,
+    tone: tones[i % tones.length],
+    delay: `${((i * 0.38) % 3.0).toFixed(2)}s`,
+    duration: `${(2.7 + (i % 3) * 0.55).toFixed(2)}s`,
+  }));
 
   return (
     <div
       aria-hidden="true"
-      className="w-full overflow-hidden pointer-events-none select-none leading-none -mt-px"
+      className="w-full overflow-visible pointer-events-none select-none leading-none -mt-px"
     >
       <svg
-        viewBox="0 0 1210 38"
+        viewBox="0 0 1210 48"
         preserveAspectRatio="xMidYMin slice"
-        className="w-full h-8 sm:h-10 block"
+        className="w-full h-11 sm:h-13 block overflow-visible"
       >
+        <GlowingBulbDefs prefix={uid} />
         {/* Dây đồng uốn lượn mềm mại */}
         <path
           d="M0,5 Q70,22 140,7 T280,7 T420,7 T560,7 T700,7 T840,7 T980,7 T1120,7 T1210,5"
           fill="none"
           stroke="#A4723E"
-          strokeWidth="1.25"
-          strokeOpacity="0.6"
+          strokeWidth="1.3"
+          strokeOpacity="0.65"
         />
         {bulbs.map((b, idx) => (
-          <TeardropBulb key={idx} bulb={b} scale={1.05} />
+          <TeardropBulb key={idx} bulb={b} prefix={uid} scale={1.12} haloScale={1.45} />
         ))}
       </svg>
     </div>
