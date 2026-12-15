@@ -16,7 +16,7 @@ import {
   KeyRound,
   Snowflake,
 } from "lucide-react";
-import { ChristmasPineSprig, ChristmasSantaHat } from "@/components/seasonal/ChristmasDecorations";
+import { ChristmasPineSprig, ChristmasSantaHat, ChristmasHeaderLights } from "@/components/seasonal/ChristmasDecorations";
 import {
   isChristmasThemeActive,
   getChristmasRibbonText,
@@ -464,6 +464,9 @@ export function NavigationHeader({ onOpenChat }: NavigationHeaderProps) {
             </button>
           </div>
         </div>
+
+        {/* Dây bóng đèn Giáng Sinh bám sát ngay mép dưới Header (không bị che khuất) */}
+        {christmasActive && <ChristmasHeaderLights />}
       </motion.header>
 
       {/* Mobile Menu Drawer */}

@@ -9,6 +9,7 @@ import {
   ChristmasSantaHat,
   ChristmasHangingOrnaments,
   ChristmasSnowCap,
+  ChristmasSectionLights,
 } from "@/components/seasonal/ChristmasDecorations";
 import { isChristmasThemeActive } from "@/lib/seasonalTheme";
 import { motion } from "framer-motion";
@@ -80,7 +81,7 @@ export function HomeView() {
   return (
     <>
       {/* 1. Hero Banner với phông nền Chùa Chuông Phố Hiến */}
-      <section id="hero" className={`relative bg-[#F7F3EB] pb-12 sm:pb-16 w-full overflow-hidden ${christmasActive ? "pt-32 sm:pt-40" : "pt-28 sm:pt-36"}`}>
+      <section id="hero" className={`relative bg-[#F7F3EB] pb-12 sm:pb-16 w-full overflow-hidden ${christmasActive ? "pt-36 sm:pt-44" : "pt-28 sm:pt-36"}`}>
         <div className="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
           <FastImage
             src={resolveCmsImage(cmsContent.HeroBgImage) || "/images/chuachuong_hero_bg.jpg"}
@@ -236,6 +237,7 @@ export function HomeView() {
 
       {/* 3. Bộ Sưu Tập Tinh Hoa (đồng bộ động với tab Sản phẩm của Admin) */}
       <section className="py-14 sm:py-20 bg-white">
+        {christmasActive && <ChristmasSectionLights />}
         <div className="container mx-auto px-4 md:px-6 max-w-6xl">
           <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
             <div className="mb-3.5 sm:mb-4">

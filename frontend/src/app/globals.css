@@ -104,6 +104,16 @@
     100% { transform: scale(1); }
 }
 
+@keyframes christmas-twinkle {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+@keyframes christmas-sway {
+    0%, 100% { transform: rotate(-2.4deg); }
+    50% { transform: rotate(2.4deg); }
+}
+
 :root {
     /* 🎨 HỆ MÀU GỐC TRÍCH XUẤT TỪ LOGO NGUYỆT NHÃN PHỐ HIẾN */
     --nguyet-primary: #0F3E30;        /* Xanh Ngọc Bích Cung Đình (Từ chữ Nguyệt Nhãn) */

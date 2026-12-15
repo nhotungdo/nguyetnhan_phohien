@@ -28,7 +28,7 @@ export function StorefrontLayout({ children, headerOffset = true }: StorefrontLa
         className={`w-full max-w-full overflow-x-clip flex-1 pb-20 md:pb-0 ${
           headerOffset
             ? christmasActive
-              ? "pt-[100px] sm:pt-[108px]"
+              ? "pt-[116px] sm:pt-[126px]"
               : "pt-[68px] sm:pt-[76px]"
             : ""
         }`}
